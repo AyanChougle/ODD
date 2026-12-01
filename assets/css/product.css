@@ -81,13 +81,29 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .product-gallery-box:hover .product-gallery-slide:first-child {
+  .product-gallery-box:not(.is-single-media):hover .product-gallery-slide:first-child {
     opacity: 0;
   }
-  .product-gallery-box:hover .product-gallery-slide.lifestyle-slide,
-  .product-gallery-box:hover .product-gallery-slide:nth-child(2) {
+  .product-gallery-box:not(.is-single-media):hover .product-gallery-slide.lifestyle-slide,
+  .product-gallery-box:not(.is-single-media):hover .product-gallery-slide:nth-child(2) {
     opacity: 1;
   }
+  .product-gallery-box.is-single-media:hover .product-gallery-slide:first-child {
+    opacity: 1;
+  }
+}
+
+.product-gallery-box.hamper-gallery-box .product-gallery-slider {
+  height: auto;
+  aspect-ratio: 5 / 4;
+}
+
+.product-gallery-box.hamper-gallery-box .product-lifestyle-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  padding: 0;
 }
 
 .product-lifestyle-img {
@@ -309,6 +325,10 @@
   .product-gallery-slider {
     height: clamp(340px, 80vw, 460px);
   }
+  .product-gallery-box.hamper-gallery-box .product-gallery-slider {
+    height: auto;
+    aspect-ratio: 5 / 4;
+  }
   .product-detail-section {
     padding: 3rem 0;
   }
@@ -317,6 +337,10 @@
 @media (max-width: 480px) {
   .product-gallery-slider {
     height: clamp(300px, 85vw, 380px);
+  }
+  .product-gallery-box.hamper-gallery-box .product-gallery-slider {
+    height: auto;
+    aspect-ratio: 5 / 4;
   }
   .product-detail-title {
     font-size: 2.8rem;

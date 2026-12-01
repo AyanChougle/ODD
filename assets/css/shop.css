@@ -98,9 +98,11 @@
 .phantom-door { background: linear-gradient(180deg, #F9F4EE 0%, #FFFFFF 100%); }
 .lucid-door { background: linear-gradient(180deg, #EAF3EF 0%, #FFFFFF 100%); }
 .move-door { background: linear-gradient(180deg, #F5EEF0 0%, #FFFFFF 100%); }
-.hamper-door { background: linear-gradient(180deg, #F6EFE6 0%, #FFFFFF 100%); }
+.hamper-door { background: #f3ece2; }
 .hamper-door .door-img-primary {
-  padding: 1.15rem;
+  padding: 0;
+  object-fit: cover;
+  object-position: center center;
 }
 .hamper-door .badge-tag {
   background: #1C1815;
@@ -166,11 +168,15 @@
 
 /* Desktop hover swaps cleanly to secondary image without zoom */
 @media (hover: hover) and (pointer: fine) {
-  .product-card:hover .door-img-primary {
+  .product-card:not(.is-single-media):hover .door-img-primary {
     opacity: 0;
   }
-  .product-card:hover .door-img-secondary {
+  .product-card:not(.is-single-media):hover .door-img-secondary {
     opacity: 1;
+  }
+  .product-card.is-single-media:hover .door-img-primary {
+    opacity: 1;
+    transform: scale(1.04);
   }
 }
 

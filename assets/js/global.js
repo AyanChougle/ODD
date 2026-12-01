@@ -86,7 +86,7 @@ const PRODUCTS = {
     price: 4999,
     originalPrice: null,
     notes: "Phantom · Lucid · First Move (3 × 100ml)",
-    bottleImage: "Trio Gift Hamper Box.webp",
+    bottleImage: "Trio Gift Hamper.webp",
     carouselImage: "Trio Gift Hamper.webp",
     notesList: ["Phantom 100ml", "Lucid 100ml", "First Move 100ml"],
     intensity: "Full Wardrobe",
@@ -1886,7 +1886,7 @@ function openQuickView(productId) {
               : targetId === "first-move"
                 ? "First Move-lifestyle.webp"
                 : targetId === "hamper"
-                  ? "Trio Gift Hamper Box.webp"
+                  ? "Trio Gift Hamper.webp"
                   : "Phantom-lifestyle.webp",
         };
 
@@ -2155,6 +2155,8 @@ function initProductGallerySwipe() {
   const galleryBox = document.getElementById("productGallery");
   const slider = document.getElementById("gallerySlider");
   if (!slider) return;
+  const slides = slider.querySelectorAll(".product-gallery-slide");
+  if (slides.length <= 1) return;
 
   if (
     galleryBox &&
@@ -2365,6 +2367,10 @@ function updateLightboxView() {
   if (captionEl) {
     captionEl.innerHTML = `<strong>${escapeHtml(prodTitle)}</strong> &mdash; <span style="font-size:0.9rem; color:rgba(255,255,255,0.75);">${escapeHtml(item.title)}</span>`;
   }
+  const navEl = modal.querySelector(".product-lightbox-nav");
+  if (navEl) {
+    navEl.style.display = lightboxImages.length <= 1 ? "none" : "flex";
+  }
   if (counterEl) {
     counterEl.textContent = `${activeLightboxIndex + 1} / ${lightboxImages.length}`;
   }
@@ -2433,15 +2439,17 @@ function initProductCardInteractions() {
     const targetUrl = card.getAttribute("data-href") || DETAIL_URLS[prodId];
     const mediaBox = card.querySelector(".product-door-container");
     const dots = card.querySelectorAll(".card-media-dot");
+    const hasSecondaryMedia = !card.classList.contains("is-single-media") && Boolean(card.querySelector(".door-img-secondary"));
 
     const setImageIndex = (index) => {
+      if (!hasSecondaryMedia) return;
       const showSecondary = index === 1;
       card.classList.toggle("is-secondary", showSecondary);
       dots.forEach((d, idx) => d.classList.toggle("active", idx === (showSecondary ? 1 : 0)));
     };
 
     // Desktop hover syncs dots cleanly (CSS handles the crossfade under @media hover)
-    if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (hasSecondaryMedia && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       card.addEventListener("mouseenter", () => {
         dots.forEach((d, idx) => d.classList.toggle("active", idx === 1));
       });
@@ -2453,16 +2461,18 @@ function initProductCardInteractions() {
     }
 
     // Dot click switches image without triggering card navigation
-    dots.forEach((dot, idx) => {
-      dot.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setImageIndex(idx);
+    if (hasSecondaryMedia) {
+      dots.forEach((dot, idx) => {
+        dot.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setImageIndex(idx);
+        });
       });
-    });
+    }
 
     // Touch swipe on mobile to toggle between primary and secondary images
-    if (mediaBox) {
+    if (hasSecondaryMedia && mediaBox) {
       let startX = 0;
       let startY = 0;
       let isHorizontalSwipe = false;

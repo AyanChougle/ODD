@@ -18,7 +18,7 @@
   <link rel="preload" as="font" href="assets/fonts/doren-perfume-serif.otf" type="font/otf" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/DMSans-Regular.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/css/global.css?v=10.0">
-  <link rel="stylesheet" href="assets/css/home.css?v=10.0">
+  <link rel="stylesheet" href="assets/css/home.css?v=11.0">
 
   <style>
     /* Strict 3-Font Hierarchy Matching Logo Typography */
@@ -101,7 +101,11 @@
       aspect-ratio: 4 / 5 !important;
     }
     .hamper-slide-box .carousel-bottle-img {
-      aspect-ratio: 1 / 1 !important;
+      aspect-ratio: 5 / 4 !important;
+      object-fit: cover !important;
+      border-radius: 16px !important;
+      height: 250px !important;
+      max-height: 250px !important;
     }
     .carousel-stock-badge {
       position: absolute !important;
@@ -563,8 +567,8 @@
           <div class="carousel-slide" onclick="selectShowcaseSlide(3)">
             <div class="slide-image-box hamper-slide-box">
               <a href="products-odd-hamper.html" class="slide-bottle-link" aria-label="Explore ODD The Trio Hamper details" style="display:block;">
-                <img src="assets/images/Trio Gift Hamper Box.webp?v=10.0" alt="ODD Trio Gift Hamper Box" class="carousel-bottle-img"
-                  width="1080" height="1080" loading="lazy" decoding="async" style="aspect-ratio: 1 / 1; cursor: pointer;">
+                <img src="assets/images/Trio Gift Hamper.webp?v=12.0" alt="ODD Trio Gift Hamper Box" class="carousel-bottle-img"
+                  width="1402" height="1122" loading="lazy" decoding="async" style="aspect-ratio: 5 / 4; object-fit: cover; border-radius: 16px; cursor: pointer;">
               </a>
             </div>
             <div class="slide-notes">Phantom &middot; Lucid &middot; First Move</div>
@@ -1028,7 +1032,7 @@
     </div>
   </div>
 
-  <script src="assets/js/global.js?v=16.0" defer></script>
+  <script src="assets/js/global.js?v=17.0" defer></script>
   <script src="assets/js/home.js?v=10.0" defer></script>
   <script>
     // Failsafe Showcase Carousel guarantee

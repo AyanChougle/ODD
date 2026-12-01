@@ -352,7 +352,9 @@
 }
 
 .hamper-slide-box .carousel-bottle-img {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: 16px;
 }
 
 .carousel-slide.active .carousel-bottle-img {
@@ -1632,8 +1634,9 @@ html {
 
 .hamper-slide-box .carousel-bottle-img {
   max-height: 222px !important;
-  object-fit: contain !important;
-  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  aspect-ratio: 5 / 4 !important;
+  border-radius: 16px !important;
 }
 
 .slide-notes {
@@ -1781,7 +1784,11 @@ html {
 }
 
 .hamper-slide-box .carousel-bottle-img {
-  aspect-ratio: 1 / 1 !important;
+  aspect-ratio: 5 / 4 !important;
+  object-fit: cover !important;
+  border-radius: 16px !important;
+  height: 250px !important;
+  max-height: 250px !important;
 }
 
 .carousel-slide.active .carousel-bottle-img {
@@ -1889,7 +1896,9 @@ html {
     filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.06)) !important;
   }
   .hamper-slide-box .carousel-bottle-img {
-    aspect-ratio: 1 / 1 !important;
+    aspect-ratio: 5 / 4 !important;
+    object-fit: cover !important;
+    border-radius: 14px !important;
   }
   .carousel-slide.active .carousel-bottle-img {
     filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.08)) !important;
@@ -1941,7 +1950,9 @@ html {
     filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.05)) !important;
   }
   .hamper-slide-box .carousel-bottle-img {
-    aspect-ratio: 1 / 1 !important;
+    aspect-ratio: 5 / 4 !important;
+    object-fit: cover !important;
+    border-radius: 14px !important;
   }
   .carousel-slide.active .carousel-bottle-img {
     filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.07)) !important;
