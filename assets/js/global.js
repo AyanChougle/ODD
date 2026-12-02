@@ -577,8 +577,14 @@ async function syncInventoryFromApi() {
             PRODUCTS[pid].price = numPrice;
             PRODUCTS[pid].originalPrice = numOrig;
           }
+          if (p.soldCount != null) {
+            PRODUCTS[pid].soldCount = Math.max(0, Number(p.soldCount) || 0);
+          }
         }
       });
+      if (data && typeof data.bestSellerId === "string" && data.bestSellerId) {
+        window.__ODD_BEST_SELLER_ID = data.bestSellerId;
+      }
       try {
         localStorage.setItem("odd_live_products", JSON.stringify(PRODUCTS));
         const inv = readStorageJSON("odd_admin_inventory", {}) || {};
@@ -603,6 +609,13 @@ async function syncInventoryFromApi() {
       if (typeof syncStockStatusUI === "function") syncStockStatusUI();
       if (typeof updateCartUI === "function") updateCartUI();
       if (typeof renderCheckoutSummary === "function") renderCheckoutSummary();
+      try {
+        window.dispatchEvent(
+          new CustomEvent("odd:products-hydrated", {
+            detail: { bestSellerId: window.__ODD_BEST_SELLER_ID || null, products },
+          }),
+        );
+      } catch (e) {}
     }
 
     if (shipRes && shipRes.ok) {
@@ -934,7 +947,7 @@ function updateCartUI() {
       emptyState = document.createElement("div");
       emptyState.className = "cart-empty-state";
       emptyState.innerHTML =
-        '<span class="cart-empty-mark">ODD.</span><p>Your Cart is taking a breather.</p><span>Add a fragrance and it will show up here.</span><a href="shop.html">Explore the three fragrances</a>';
+        '<span class="cart-empty-mark">ODD.</span><p>Your Cart is taking a breather.</p><span>Add a fragrance and it will show up here.</span><a href="shop.html">Explore More Products</a>';
       cartItemsList.appendChild(emptyState);
     }
   }
@@ -963,7 +976,16 @@ function updateCartUI() {
   }
 
   if (emptyState) emptyState.style.display = "none";
-  if (cartFooter) cartFooter.style.display = "block";
+  if (cartFooter) {
+    cartFooter.style.display = "block";
+    if (!cartFooter.querySelector(".cart-drawer-secondary-actions")) {
+      const secondaryLinks = document.createElement("div");
+      secondaryLinks.className = "cart-drawer-secondary-actions";
+      secondaryLinks.innerHTML =
+        '<a href="cart.html">View Full Cart</a><a href="shop.html">Explore More Products</a>';
+      cartFooter.appendChild(secondaryLinks);
+    }
+  }
 
   let subtotal = 0;
   let itemsHtml = "";
@@ -1086,12 +1108,20 @@ function renderCartPage() {
     "cart-page-applied-code-name",
   );
   const checkoutLink = document.getElementById("cart-page-checkout");
+  const totalsBox = document.getElementById("cart-page-totals");
+  const flowCheckoutLink = document.getElementById("cart-flow-checkout-link");
   const items = Array.isArray(cartState)
     ? cartState.filter((item) => PRODUCTS[item.id] && Number(item.qty) > 0)
     : [];
   if (!items.length) {
+    if (totalsBox) totalsBox.style.display = "none";
+    if (flowCheckoutLink) {
+      flowCheckoutLink.setAttribute("aria-disabled", "true");
+      flowCheckoutLink.style.opacity = "0.5";
+      flowCheckoutLink.style.pointerEvents = "none";
+    }
     container.innerHTML =
-      '<div class="cart-page-empty"><span class="cart-empty-mark">ODD.</span><h2>Your Cart is taking a breather.</h2><p>Add a fragrance and it will appear here.</p><a class="btn btn-primary" href="shop.html">Explore the three fragrances</a></div>';
+      '<div class="cart-page-empty"><span class="cart-empty-mark">ODD.</span><h2>Your Cart is taking a breather.</h2><p>Add a fragrance and it will appear here.</p><a class="btn btn-primary" href="shop.html">Explore More Products</a></div>';
     if (subtotalEl) subtotalEl.textContent = "₹0";
     if (discountRow) {
       discountRow.hidden = true;
@@ -1106,6 +1136,12 @@ function renderCartPage() {
       checkoutLink.classList.add("is-disabled");
     }
   } else {
+    if (totalsBox) totalsBox.style.display = "block";
+    if (flowCheckoutLink) {
+      flowCheckoutLink.removeAttribute("aria-disabled");
+      flowCheckoutLink.style.opacity = "";
+      flowCheckoutLink.style.pointerEvents = "";
+    }
     let subtotal = 0;
     let unavailable = false;
     container.innerHTML = items
@@ -1163,6 +1199,55 @@ function renderCartPage() {
     if (checkoutLink) {
       checkoutLink.setAttribute("aria-disabled", String(unavailable));
       checkoutLink.classList.toggle("is-disabled", unavailable);
+    }
+  }
+  const exploreEl = document.getElementById("cart-explore-more");
+  if (exploreEl) {
+    const inCartIds = new Set(items.map((i) => i.id));
+    const allIds = Object.keys(PRODUCTS);
+    const availableOthers = allIds.filter((pid) => {
+      if (inCartIds.has(pid)) return false;
+      const avail = getProductAvailability(pid);
+      return Number(avail.stock) > 0;
+    });
+    const shelfIds = (availableOthers.length ? availableOthers : allIds.filter((pid) => Number(getProductAvailability(pid).stock) > 0)).slice(0, 3);
+    if (shelfIds.length) {
+      exploreEl.style.display = "block";
+      exploreEl.innerHTML = `
+        <div class="cart-explore-header">
+          <h2>${items.length ? "Explore More Products" : "Explore Our Collection"}</h2>
+          <a href="shop.html">View All Fragrances &rarr;</a>
+        </div>
+        <div class="cart-explore-grid">
+          ${shelfIds
+            .map((pid) => {
+              const p = PRODUCTS[pid];
+              const avail = getProductAvailability(pid);
+              const price = Number(avail.price ?? p.price);
+              const detailHref = pid === "first-move" ? "products-odd-first-move.html" : `products-odd-${pid}.html`;
+              const imgFile = p.carouselImage || p.bottleImage || "Final-Logo-768x768.png";
+              const isCover = pid === "hamper";
+              return `
+                <article class="cart-explore-card">
+                  <div>
+                    <a href="${detailHref}" class="cart-explore-media" aria-label="View ${escapeHtml(p.name)}">
+                      <img src="assets/images/${imgFile}?v=13.0" alt="ODD ${escapeHtml(p.name)}" class="${isCover ? "is-cover" : ""}" loading="lazy">
+                    </a>
+                    <a href="${detailHref}" class="cart-explore-title">${escapeHtml(p.name)}</a>
+                    <div class="cart-explore-meta">${escapeHtml(p.notes || "")}</div>
+                  </div>
+                  <div class="cart-explore-footer">
+                    <span class="cart-explore-price">₹${price.toLocaleString("en-IN")}</span>
+                    <button type="button" class="cart-explore-add-btn" onclick="addToCart('${pid}')">+ Add</button>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    } else {
+      exploreEl.style.display = "none";
     }
   }
   if (!container.dataset.cartActionsBound) {

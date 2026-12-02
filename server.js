@@ -1202,7 +1202,25 @@ const server = http.createServer(async (req, res) => {
       // --- 2. Products & Catalogue (/api/products) ---
       if (pathname === '/api/products' && method === 'GET') {
         const products = db.prepare('SELECT id, sku, name, price, original_price as originalPrice, stock, active, tagline, notes FROM products WHERE active = 1').all();
-        return sendJson(res, 200, { products });
+        const soldRows = db.prepare(`
+          SELECT oi.product_id as productId, COALESCE(SUM(oi.quantity), 0) as soldCount
+          FROM order_items oi
+          INNER JOIN orders o ON o.id = oi.order_id
+          WHERE LOWER(COALESCE(o.status, '')) != 'cancelled'
+          GROUP BY oi.product_id
+        `).all();
+        const soldMap = new Map(soldRows.map(r => [r.productId, Number(r.soldCount || 0)]));
+        products.forEach(p => {
+          p.soldCount = soldMap.get(p.id) || 0;
+        });
+
+        const perfumeIds = ['phantom', 'lucid', 'first-move'];
+        const inStockPerfumes = products.filter(p => perfumeIds.includes(p.id) && Number(p.stock) > 0);
+        const candidates = inStockPerfumes.length ? inStockPerfumes : products.filter(p => perfumeIds.includes(p.id));
+        candidates.sort((a, b) => (b.soldCount - a.soldCount) || (perfumeIds.indexOf(a.id) - perfumeIds.indexOf(b.id)));
+        const bestSellerId = candidates[0]?.id || 'phantom';
+
+        return sendJson(res, 200, { products, bestSellerId });
       }
 
       // --- 3. Inventory Management (/api/inventory) ---

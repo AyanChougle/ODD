@@ -14,8 +14,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Your Cart — ODD Perfume</title>
   <meta name="description" content="Review items in your shopping Cart. Free shipping across India.">
-  <link rel="stylesheet" href="assets/css/global.css?v=10.0">
-  <link rel="stylesheet" href="assets/css/policy.css?v=10.0">
+  <link rel="stylesheet" href="assets/css/global.css?v=11.0">
+  <link rel="stylesheet" href="assets/css/policy.css?v=12.0">
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -97,6 +97,13 @@
     </section>
 
     <section class="page-content-wrapper">
+      <nav class="checkout-flow-steps" aria-label="Order progress">
+        <span class="flow-step is-active"><span class="flow-step-num">1</span> Your Cart</span>
+        <span class="flow-step-divider">&rarr;</span>
+        <a href="checkout.html" class="flow-step" id="cart-flow-checkout-link"><span class="flow-step-num">2</span> Shipping &amp; Payment</a>
+        <span class="flow-step-divider">&rarr;</span>
+        <span class="flow-step"><span class="flow-step-num">3</span> Confirmation</span>
+      </nav>
       <div id="cart-page-items"></div>
 
       <div id="cart-page-totals" style="margin-top:2rem; border-top:1px solid var(--border-color); padding-top:1.5rem;">
@@ -127,12 +134,13 @@
         <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">Taxes included. Live shipping
           calculated above &amp; at checkout.</p>
 
-        <div class="cart-page-actions" style="margin-top:1.5rem; display:flex; gap:1rem;">
+        <div class="cart-page-actions" style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
           <a id="cart-page-checkout" href="checkout.html" class="btn btn-primary btn-lg full-width">Proceed to
             Checkout</a>
-          <a href="shop.html" class="btn btn-outline btn-lg full-width">Continue Shopping</a>
+          <a href="shop.html" class="btn btn-outline btn-lg full-width">Explore More Products</a>
         </div>
       </div>
+      <div id="cart-explore-more" class="cart-explore-more-section"></div>
     </section>
   </main>
 
@@ -323,7 +331,7 @@
     </div>
   </div>
 
-  <script src="assets/js/global.js?v=18.0"></script>
+  <script src="assets/js/global.js?v=19.0"></script>
 
   <!-- Global Mobile Navigation Drawer -->
   <div class="mobile-nav-drawer" id="mobile-nav">

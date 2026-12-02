@@ -2718,3 +2718,31 @@ h3.qv-title,
   user-select: none !important;
   touch-action: manipulation !important;
 }
+
+.cart-drawer-secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+}
+
+.cart-drawer-secondary-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-color, #E5E5E5);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main, #111111);
+  text-decoration: none;
+  background: var(--bg-primary, #FFFFFF);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.cart-drawer-secondary-actions a:hover {
+  border-color: var(--brand-orange, #E86B32);
+  color: var(--brand-orange, #E86B32);
+  background: rgba(232, 107, 50, 0.04);
+}

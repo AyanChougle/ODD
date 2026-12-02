@@ -81,7 +81,11 @@ function getProductAvailability(productId) {
   
   if (inv && inv[sku]) {
     const item = inv[sku];
-    return { stock: Math.max(0, Number(item.stock ?? 0)), name: item.name || productId };
+    return {
+      stock: Math.max(0, Number(item.stock ?? 0)),
+      name: item.name || productId,
+      price: Number(item.price) > 0 ? Number(item.price) : undefined
+    };
   }
   return { stock: 999, name: productId };
 }
@@ -233,13 +237,27 @@ function renderCheckoutSummary() {
     cart = [];
   }
 
+  const summaryLinks = document.getElementById('chk-summary-links');
+
   if (!cart || cart.length === 0) {
-    container.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem; text-align:center; padding: 2rem 0;">Your Cart is currently empty.</p>';
+    if (summaryLinks) summaryLinks.style.display = 'none';
+    container.innerHTML = `
+      <div class="checkout-empty-state">
+        <span class="cart-empty-mark">ODD.</span>
+        <p>Your Cart is currently empty. Add a fragrance to continue checkout.</p>
+        <div class="checkout-empty-actions">
+          <a href="shop.html" class="btn btn-primary btn-sm">Explore More Products</a>
+          <a href="cart.html" class="btn btn-outline btn-sm">Back to Cart</a>
+        </div>
+      </div>
+    `;
     
     const subtotalEl = document.getElementById('chk-page-subtotal');
     if (subtotalEl) subtotalEl.innerText = '₹0';
     const discRow = document.getElementById('chk-page-discount-row');
     if (discRow) discRow.style.display = 'none';
+    const badge = document.getElementById('chk-coupon-applied-badge');
+    if (badge) badge.style.display = 'none';
     const shippingEl = document.getElementById('chk-page-shipping');
     if (shippingEl) shippingEl.innerText = '₹0';
     const totalEl = document.getElementById('chk-page-total');
@@ -253,6 +271,8 @@ function renderCheckoutSummary() {
     return;
   }
 
+  if (summaryLinks) summaryLinks.style.display = 'flex';
+
   let subtotal = 0;
   let html = '';
   let hasUnavailable = false;
@@ -262,24 +282,59 @@ function renderCheckoutSummary() {
     const prod = (typeof PRODUCTS !== 'undefined' && PRODUCTS[item.id]) ? PRODUCTS[item.id] : null;
     const name = prod ? prod.name : (item.name || item.id);
     const price = Number(avail.price || prod?.price || item.price || 1599);
-    const total = price * item.qty;
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const total = price * qty;
     subtotal += total;
 
-    const isOutOfStock = avail.stock <= 0 || item.qty > avail.stock;
+    const isOutOfStock = avail.stock <= 0 || qty > avail.stock;
     if (isOutOfStock) hasUnavailable = true;
 
+    const detailHref = item.id === 'first-move' ? 'products-odd-first-move.html' : `products-odd-${item.id}.html`;
+    const imgFile = prod?.bottleImage || prod?.carouselImage || 'Final-Logo-768x768.png';
+
     html += `
-      <div class="summary-item" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; font-size:0.9rem; ${isOutOfStock ? 'opacity:0.5;' : ''}">
-        <div>
-          <strong style="display:block; font-family:var(--font-serif); font-size:1rem;">${checkoutEscape(name)} ${isOutOfStock ? '<span style="color:#d32f2f; font-size:0.75rem; font-family:var(--font-sans);">(Out of stock: ' + avail.stock + ' remaining)</span>' : ''}</strong>
-          <span style="color:var(--text-muted); font-size:0.8rem;">Qty: ${item.qty} &times; ₹${price.toLocaleString('en-IN')}</span>
+      <div class="checkout-summary-item" style="${isOutOfStock ? 'opacity:0.65;' : ''}">
+        <a href="${detailHref}" aria-label="View ${checkoutEscape(name)}">
+          <img src="assets/images/${checkoutEscape(imgFile)}?v=13.0" alt="ODD ${checkoutEscape(name)}" width="64" height="72" loading="lazy">
+        </a>
+        <div class="checkout-summary-copy">
+          <a href="${detailHref}">${checkoutEscape(name)}</a>
+          <span>₹${price.toLocaleString('en-IN')} each ${isOutOfStock ? '<small style="color:#d32f2f; display:inline;">(Out of stock: ' + avail.stock + ' left)</small>' : ''}</span>
+          <div class="checkout-summary-controls">
+            <button type="button" data-chk-qty="-1" data-product-id="${checkoutEscape(item.id)}" aria-label="Decrease quantity of ${checkoutEscape(name)}">&minus;</button>
+            <span>${qty}</span>
+            <button type="button" data-chk-qty="1" data-product-id="${checkoutEscape(item.id)}" aria-label="Increase quantity of ${checkoutEscape(name)}" ${isOutOfStock || qty >= avail.stock ? 'disabled' : ''}>+</button>
+            <button type="button" class="checkout-remove-btn" data-chk-remove="${checkoutEscape(item.id)}" aria-label="Remove ${checkoutEscape(name)}">Remove</button>
+          </div>
         </div>
-        <strong style="font-family:var(--font-mono);">₹${total.toLocaleString('en-IN')}</strong>
+        <strong class="checkout-line-total" style="font-family:var(--font-mono);">₹${total.toLocaleString('en-IN')}</strong>
       </div>
     `;
   });
 
   container.innerHTML = html;
+
+  if (!container.dataset.chkActionsBound) {
+    container.dataset.chkActionsBound = 'true';
+    container.addEventListener('click', (event) => {
+      const qtyBtn = event.target.closest('[data-chk-qty]');
+      const removeBtn = event.target.closest('[data-chk-remove]');
+      if (qtyBtn) {
+        event.preventDefault();
+        const pid = qtyBtn.dataset.productId;
+        const delta = Number(qtyBtn.dataset.chkQty);
+        if (typeof updateCartQty === 'function') {
+          updateCartQty(pid, delta);
+        }
+      } else if (removeBtn) {
+        event.preventDefault();
+        const pid = removeBtn.dataset.chkRemove;
+        if (typeof removeFromCart === 'function') {
+          removeFromCart(pid);
+        }
+      }
+    });
+  }
 
   // Coupon calculations
   const coupon = getActiveCouponDetails();
@@ -959,6 +1014,13 @@ async function completeOrderPlacement(orderId, firstName, lastName, phone, email
       num_items: purchaseNumItems
     }, { eventID: purchaseMetaEventId });
   }
+  const stepChk = document.getElementById('flow-step-checkout');
+  const stepConf = document.getElementById('flow-step-confirm');
+  if (stepChk) {
+    stepChk.classList.remove('is-active');
+    stepChk.classList.add('is-done');
+  }
+  if (stepConf) stepConf.classList.add('is-active');
   alert(`Order Confirmed! Order ID: ${assignedOrderId}\nPayment: ${paymentMethod}\nShipping: ₹${finalShipping}\nTotal Payable: ₹${serverTotal.toLocaleString('en-IN')}\nThank you for shopping with ODD Perfume.`);
   _orderInProgress = false;
   window.location.href = 'order-tracking.html?orderId=' + encodeURIComponent(assignedOrderId);

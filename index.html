@@ -18,7 +18,7 @@
   <link rel="preload" as="font" href="assets/fonts/doren-perfume-serif.otf" type="font/otf" crossorigin>
   <link rel="preload" as="font" href="assets/fonts/DMSans-Regular.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/css/global.css?v=10.0">
-  <link rel="stylesheet" href="assets/css/home.css?v=12.0">
+  <link rel="stylesheet" href="assets/css/home.css?v=13.0">
 
   <style>
     /* Strict 3-Font Hierarchy Matching Logo Typography */
@@ -69,6 +69,16 @@
       justify-content: space-between !important;
       gap: clamp(2rem, 4vw, 4.5rem) !important;
       padding: 0 clamp(1.5rem, 4vw, 3.5rem) !important;
+    }
+    .hero-floating-pick-wrapper {
+      position: relative !important;
+      right: auto !important;
+      bottom: auto !important;
+      z-index: 5 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      margin-left: auto !important;
+      flex-shrink: 0 !important;
     }
 
     /* Carousel Slide Typography & Square Hamper Image */
@@ -354,6 +364,37 @@
           </div>
         </div>
 
+        <!-- Right: Dynamic Best-Selling Perfume Spotlight -->
+        <div class="hero-floating-pick-wrapper" id="hero-floating-console">
+          <div class="hero-pick-card hero-bestseller-card" id="hero-launch-interactive-card" role="region" aria-label="Best Selling Perfume">
+            <div class="hero-card-glow-overlay" id="hero-card-glow" aria-hidden="true"></div>
+            <div class="hero-slab-header">
+              <div class="hero-slab-status">
+                <span class="slab-pulse-dot"></span>
+                <span id="hero-bestseller-badge" class="slab-status-text">BEST SELLER &middot; #1 PICK</span>
+              </div>
+              <span class="hero-slab-batch">100 ML EDP</span>
+            </div>
+            <div class="hero-bestseller-media">
+              <a id="hero-bestseller-img-link" href="products-odd-phantom.html" aria-label="View best selling perfume">
+                <img id="hero-bestseller-img" src="assets/images/Phantom Single bottle.webp?v=10.0" alt="ODD Phantom — Best Selling Perfume" class="hero-bestseller-img" width="1080" height="1350">
+              </a>
+            </div>
+            <div class="hero-bestseller-meta">
+              <div id="hero-bestseller-notes" class="hero-bestseller-notes">Oud &middot; Saffron &middot; Benzoin</div>
+              <div class="hero-bestseller-title-row">
+                <h3 id="hero-bestseller-name" class="hero-bestseller-name">Phantom</h3>
+                <span id="hero-bestseller-price" class="hero-bestseller-price">&#8377;1,999</span>
+              </div>
+              <p id="hero-bestseller-tagline" class="hero-bestseller-tagline">"Leave a Trace. Never Reveal."</p>
+              <div class="hero-bestseller-actions">
+                <button type="button" id="hero-bestseller-cart-btn" class="hero-bestseller-cart-btn" onclick="addToCart('phantom')">Add To Cart</button>
+                <a id="hero-bestseller-link" href="products-odd-phantom.html" class="hero-bestseller-link-btn">View Scent &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </section><!-- Value Ticker (media_1791442507114.png) -->
     <!-- Value Ticker Continuous Marquee -->
@@ -503,7 +544,7 @@
       </div>
 
       <div class="carousel-dots"
-        style="display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 1.5rem; z-index: 10; position: relative;">
+        style="display: flex; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 2rem; z-index: 10; position: relative;">
         <span class="carousel-dot" onclick="selectShowcaseSlide(0)" aria-label="Slide 1"
           style="width: 8px; height: 8px; border-radius: 50%; background: #ccc; cursor: pointer; transition: all 0.3s;"></span>
         <span class="carousel-dot active" onclick="selectShowcaseSlide(1)" aria-label="Slide 2"
@@ -949,8 +990,8 @@
     </div>
   </div>
 
-  <script src="assets/js/global.js?v=18.0" defer></script>
-  <script src="assets/js/home.js?v=10.0" defer></script>
+  <script src="assets/js/global.js?v=19.0" defer></script>
+  <script src="assets/js/home.js?v=11.0" defer></script>
   <script>
     // Failsafe Showcase Carousel guarantee
     document.addEventListener('DOMContentLoaded', function() {

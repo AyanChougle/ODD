@@ -39,9 +39,8 @@
 .hero-content-cinematic {
   position: relative;
   z-index: 2;
-  max-width: 720px;
-  padding: 0 clamp(1.5rem, 5vw, 4rem);
-  padding-bottom: 4rem;
+  max-width: 620px;
+  padding: 0;
 }
 
 .hero-lead-tag {
@@ -1320,7 +1319,171 @@
   color: rgba(255, 255, 255, 0.45);
 }
 
-/* Editorial Title: Matches ODD Doren Perfume Serif */
+.hero-bestseller-card {
+  width: 320px;
+  max-width: calc(100vw - 2.5rem);
+  background: rgba(14, 14, 18, 0.74);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  padding: 1.2rem 1.3rem 1.3rem;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  z-index: 2;
+}
+
+.hero-bestseller-card:hover {
+  border-color: rgba(232, 107, 50, 0.45);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.65);
+}
+
+.hero-bestseller-media {
+  position: relative;
+  z-index: 2;
+  height: 195px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.75rem 0 0.95rem;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 45%, rgba(232, 107, 50, 0.2) 0%, rgba(255, 255, 255, 0.03) 68%, transparent 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.hero-bestseller-media a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-bestseller-img {
+  height: 175px;
+  width: auto;
+  max-width: 85%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.65));
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-bestseller-card:hover .hero-bestseller-img {
+  transform: translateY(-4px) scale(1.05);
+}
+
+.hero-bestseller-meta {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-bestseller-notes {
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  font-size: 0.65rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  margin-bottom: 0.3rem;
+}
+
+.hero-bestseller-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+.hero-bestseller-name {
+  font-family: 'Doren Perfume Serif', 'Doren Perfume', 'Doren', var(--font-serif, serif) !important;
+  font-size: 1.65rem;
+  font-weight: 400;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.hero-bestseller-price {
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ff8652;
+  white-space: nowrap;
+}
+
+.hero-bestseller-tagline {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.68);
+  margin: 0 0 1rem;
+  line-height: 1.4;
+}
+
+.hero-bestseller-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.hero-bestseller-cart-btn {
+  padding: 0.65rem 0.75rem;
+  border-radius: 9999px;
+  border: none;
+  background: var(--brand-orange, #E86B32);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.hero-bestseller-cart-btn:hover:not(:disabled) {
+  background: #f07640;
+  transform: translateY(-1px);
+}
+
+.hero-bestseller-cart-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hero-bestseller-link-btn {
+  padding: 0.65rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-bestseller-link-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+@media (max-width: 1080px) {
+  .hero-bestseller-card {
+    width: 285px;
+  }
+  .hero-bestseller-media {
+    height: 170px;
+  }
+  .hero-bestseller-img {
+    height: 152px;
+  }
+}
 .hero-slab-title {
   font-family: 'Doren Perfume Serif', 'Doren Perfume', 'Doren', var(--font-serif, serif) !important;
   font-size: 1.35rem;
@@ -1725,7 +1888,7 @@ html {
 
 .carousel-track {
   position: relative !important;
-  min-height: 530px !important;
+  min-height: 575px !important;
   display: flex !important;
   align-items: flex-start !important;
   justify-content: center !important;

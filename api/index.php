@@ -729,7 +729,46 @@ try {
     // --- 2. Products ---
     if ($route === 'products' && $method === 'GET') {
         $stmt = $pdo->query('SELECT id, sku, name, price, original_price as originalPrice, stock, active, tagline, notes FROM products WHERE active = 1');
-        sendJson(200, ['products' => $stmt->fetchAll()]);
+        $products = $stmt->fetchAll();
+
+        $soldMap = [];
+        try {
+            $soldStmt = $pdo->query("
+                SELECT oi.product_id as productId, COALESCE(SUM(oi.quantity), 0) as soldCount
+                FROM order_items oi
+                INNER JOIN orders o ON o.id = oi.order_id
+                WHERE LOWER(COALESCE(o.status, '')) != 'cancelled'
+                GROUP BY oi.product_id
+            ");
+            foreach ($soldStmt->fetchAll() as $row) {
+                $soldMap[$row['productId']] = (int)($row['soldCount'] ?? 0);
+            }
+        } catch (Throwable $e) {
+            $soldMap = [];
+        }
+
+        foreach ($products as &$p) {
+            $p['soldCount'] = $soldMap[$p['id']] ?? 0;
+        }
+        unset($p);
+
+        $perfumeOrder = ['phantom', 'lucid', 'first-move'];
+        $candidates = array_values(array_filter($products, function ($p) use ($perfumeOrder) {
+            return in_array($p['id'], $perfumeOrder, true) && ((int)($p['stock'] ?? 0) > 0);
+        }));
+        if (empty($candidates)) {
+            $candidates = array_values(array_filter($products, function ($p) use ($perfumeOrder) {
+                return in_array($p['id'], $perfumeOrder, true);
+            }));
+        }
+        usort($candidates, function ($a, $b) use ($perfumeOrder) {
+            $cmp = ((int)$b['soldCount']) <=> ((int)$a['soldCount']);
+            if ($cmp !== 0) return $cmp;
+            return array_search($a['id'], $perfumeOrder, true) <=> array_search($b['id'], $perfumeOrder, true);
+        });
+        $bestSellerId = !empty($candidates) ? $candidates[0]['id'] : 'phantom';
+
+        sendJson(200, ['products' => $products, 'bestSellerId' => $bestSellerId]);
     }
 
     // --- 3. Inventory ---

@@ -13,8 +13,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Checkout — ODD Perfume</title>
   <meta name="description" content="Complete your order. Fast delivery & 100% secure payments via Razorpay or Cash on Delivery (COD).">
-  <link rel="stylesheet" href="assets/css/global.css?v=10.0">
-  <link rel="stylesheet" href="assets/css/policy.css?v=10.0">
+  <link rel="stylesheet" href="assets/css/global.css?v=11.0">
+  <link rel="stylesheet" href="assets/css/policy.css?v=12.0">
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <!-- Meta Pixel Code -->
   <script>
@@ -81,7 +81,14 @@
   <main>
     <section class="section-padding">
       <div class="container">
-        <h1 class="section-title">Checkout & Order Summary</h1>
+        <nav class="checkout-flow-steps" id="checkout-flow-steps" aria-label="Order progress">
+          <a href="cart.html" class="flow-step is-done"><span class="flow-step-num">&check;</span> Your Cart</a>
+          <span class="flow-step-divider">&rarr;</span>
+          <span class="flow-step is-active" id="flow-step-checkout"><span class="flow-step-num">2</span> Shipping &amp; Payment</span>
+          <span class="flow-step-divider">&rarr;</span>
+          <span class="flow-step" id="flow-step-confirm"><span class="flow-step-num">3</span> Confirmation</span>
+        </nav>
+        <h1 class="section-title">Checkout &amp; Order Summary</h1>
         
         <div class="checkout-page-grid">
           <div class="checkout-form-col">
@@ -130,6 +137,10 @@
           <div class="receipt-bill-card">
             <h3 style="font-family:var(--font-serif); margin-bottom:1.5rem;">Order Summary</h3>
             <div id="chk-page-summary"></div>
+            <div id="chk-summary-links" class="checkout-summary-actions">
+              <a href="cart.html">&larr; Edit Cart</a>
+              <a href="shop.html">+ Explore More Products</a>
+            </div>
 
             <!-- Promo Code Input -->
             <div class="checkout-promo-box" style="margin: 1.25rem 0; padding: 1rem 0; border-top: 1px dashed var(--border-color); border-bottom: 1px dashed var(--border-color);">
@@ -299,8 +310,8 @@
     </div>
   </div>
 
-  <script src="assets/js/global.js?v=18.0"></script>
-  <script src="assets/js/checkout.js?v=16.0"></script>
+  <script src="assets/js/global.js?v=19.0"></script>
+  <script src="assets/js/checkout.js?v=17.0"></script>
 
   <!-- Global Mobile Navigation Drawer -->
   <div class="mobile-nav-drawer" id="mobile-nav">

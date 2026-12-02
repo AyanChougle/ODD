@@ -12,7 +12,7 @@ function getShowcaseTotal() {
 document.addEventListener('DOMContentLoaded', () => {
   updateShowcaseCarousel();
   initShowcaseSwipe();
-  initHeroLaunchCountdown();
+  initHeroBestSellerCard();
   initHeroInteractiveCard();
 
   // Background video autoplay guarantee
@@ -239,42 +239,110 @@ function initShowcaseSwipe() {
   });
 }
 
-function initHeroLaunchCountdown() {
-  const daysEl = document.getElementById('launch-days');
-  const hoursEl = document.getElementById('launch-hours');
-  const minsEl = document.getElementById('launch-mins');
-  const secsEl = document.getElementById('launch-secs');
-  const statusEl = document.getElementById('launch-status-label');
-  if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+function resolveBestSellingPerfumeId() {
+  const perfumeIds = ['phantom', 'lucid', 'first-move'];
+  const inv = typeof STORE_INVENTORY !== 'undefined' ? STORE_INVENTORY : {};
+  const prods = typeof PRODUCTS !== 'undefined' ? PRODUCTS : {};
 
-  // Target: November 27, 2026 00:00:00 IST
-  const targetMs = new Date('2026-11-27T00:00:00+05:30').getTime();
-  const pad2 = (n) => String(Math.max(0, n)).padStart(2, '0');
+  // 1. Prefer live database bestSellerId if hydrated from /api/products
+  if (typeof window.__ODD_BEST_SELLER_ID === 'string' && perfumeIds.includes(window.__ODD_BEST_SELLER_ID)) {
+    const id = window.__ODD_BEST_SELLER_ID;
+    const stock = inv[id] ? Number(inv[id].stock) : 1;
+    if (stock > 0) return { id, soldCount: Number(prods[id]?.soldCount || 0) };
+  }
 
-  const tick = () => {
-    const diff = targetMs - Date.now();
-    if (diff <= 0) {
-      daysEl.textContent = '00';
-      hoursEl.textContent = '00';
-      minsEl.textContent = '00';
-      secsEl.textContent = '00';
-      if (statusEl) statusEl.textContent = 'NOW LIVE · DROP OPEN';
-      return;
+  // 2. Fallback: aggregate sales from hydrated PRODUCTS.soldCount or cached local orders
+  const counts = { phantom: 0, lucid: 0, 'first-move': 0 };
+  let hasApiCounts = false;
+  perfumeIds.forEach((id) => {
+    if (prods[id] && Number(prods[id].soldCount) > 0) {
+      counts[id] = Number(prods[id].soldCount);
+      hasApiCounts = true;
     }
-    const totalSecs = Math.floor(diff / 1000);
-    const days = Math.floor(totalSecs / 86400);
-    const hours = Math.floor((totalSecs % 86400) / 3600);
-    const mins = Math.floor((totalSecs % 3600) / 60);
-    const secs = totalSecs % 60;
+  });
 
-    daysEl.textContent = pad2(days);
-    hoursEl.textContent = pad2(hours);
-    minsEl.textContent = pad2(mins);
-    secsEl.textContent = pad2(secs);
-  };
+  if (!hasApiCounts) {
+    try {
+      const orders = JSON.parse(localStorage.getItem('odd_admin_orders') || '[]');
+      if (Array.isArray(orders)) {
+        orders.forEach((order) => {
+          const st = String(order?.status || '').toLowerCase();
+          if (st === 'cancelled') return;
+          const items = Array.isArray(order?.items) ? order.items : [];
+          items.forEach((item) => {
+            const raw = String(item?.id || item?.sku || item?.name || '').toLowerCase();
+            let pid = null;
+            if (raw.includes('phantom') || raw.includes('ph-001')) pid = 'phantom';
+            else if (raw.includes('lucid') || raw.includes('lc-003')) pid = 'lucid';
+            else if (raw.includes('first') || raw.includes('fm-002')) pid = 'first-move';
+            if (pid) counts[pid] += Math.max(1, Number(item?.qty || item?.quantity || 1));
+          });
+        });
+      }
+    } catch (e) {}
+  }
 
-  tick();
-  setInterval(tick, 1000);
+  const inStock = perfumeIds.filter((id) => (inv[id] ? Number(inv[id].stock) > 0 : true));
+  const pool = inStock.length ? inStock : perfumeIds;
+  pool.sort((a, b) => (counts[b] - counts[a]) || (perfumeIds.indexOf(a) - perfumeIds.indexOf(b)));
+  const topId = pool[0] || 'phantom';
+  return { id: topId, soldCount: counts[topId] || 0 };
+}
+
+function renderHeroBestSellerCard() {
+  const card = document.getElementById('hero-launch-interactive-card');
+  if (!card || typeof PRODUCTS === 'undefined') return;
+
+  const { id, soldCount } = resolveBestSellingPerfumeId();
+  const prod = PRODUCTS[id] || PRODUCTS.phantom;
+  if (!prod) return;
+
+  const avail = typeof getProductAvailability === 'function'
+    ? getProductAvailability(id)
+    : { price: prod.price, stock: 1, isAvailable: true };
+
+  const detailHref = `products-odd-${id}.html`;
+  const imgFile = prod.carouselImage || prod.bottleImage || 'Phantom Single bottle.webp';
+  const livePrice = Number(avail.price || prod.price || 1999);
+
+  const imgEl = document.getElementById('hero-bestseller-img');
+  const badgeEl = document.getElementById('hero-bestseller-badge');
+  const notesEl = document.getElementById('hero-bestseller-notes');
+  const nameEl = document.getElementById('hero-bestseller-name');
+  const priceEl = document.getElementById('hero-bestseller-price');
+  const taglineEl = document.getElementById('hero-bestseller-tagline');
+  const cartBtn = document.getElementById('hero-bestseller-cart-btn');
+  const linkEl = document.getElementById('hero-bestseller-link');
+  const imgLinkEl = document.getElementById('hero-bestseller-img-link');
+
+  if (imgEl) {
+    imgEl.src = `assets/images/${imgFile}?v=10.0`;
+    imgEl.alt = `ODD ${prod.name} — Best Selling Perfume`;
+  }
+  if (badgeEl) {
+    badgeEl.textContent = soldCount > 0 ? `#1 BEST SELLER · ${soldCount} SOLD` : 'BEST SELLER · #1 PICK';
+  }
+  if (notesEl) notesEl.textContent = prod.notes || '';
+  if (nameEl) nameEl.textContent = prod.name || 'Phantom';
+  if (priceEl) priceEl.textContent = `₹${livePrice.toLocaleString('en-IN')}`;
+  if (taglineEl) taglineEl.textContent = prod.tagline ? `"${prod.tagline}"` : '';
+  if (linkEl) linkEl.href = detailHref;
+  if (imgLinkEl) imgLinkEl.href = detailHref;
+  if (cartBtn) {
+    cartBtn.setAttribute('onclick', `addToCart('${id}')`);
+    if (avail.isAvailable === false || avail.stock <= 0) {
+      cartBtn.disabled = true;
+      cartBtn.textContent = 'Out of Stock';
+    } else {
+      cartBtn.disabled = false;
+      cartBtn.textContent = 'Add To Cart';
+    }
+  }
+}
+
+function initHeroBestSellerCard() {
+  renderHeroBestSellerCard();
+  window.addEventListener('odd:products-hydrated', renderHeroBestSellerCard);
 }
 
 // --- Editorial Launch Console Engine ---
