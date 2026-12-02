@@ -678,8 +678,8 @@
   padding: 0.75rem 1rem;
   background: transparent;
   color: #fff;
-  border: 1px solid rgba(255,255,255,0.22);
-  border-radius: 3px;
+  border: 1px solid rgba(255,255,255,0.24);
+  border-radius: 10px;
   font-size: 0.85rem;
   text-decoration: none;
   font-family: var(--font-sans);
@@ -1100,15 +1100,21 @@
     font-size: 4.5rem;
   }
   .hero-pill-buttons {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
     width: 100%;
-    gap: 0.6rem;
+    gap: 1rem 1.25rem;
   }
-  .hero-pill-buttons .btn-pill-orange,
+  .hero-pill-buttons .btn-pill-orange {
+    width: auto;
+    min-width: 220px;
+    justify-content: space-between;
+  }
   .hero-pill-buttons .btn-pill-glass {
-    width: 100%;
-    text-align: center;
-    padding: 0.85rem 1.5rem;
+    width: auto;
+    padding: 0.6rem 0.2rem !important;
   }
 }
 
@@ -1439,29 +1445,33 @@
 .hero-bestseller-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .hero-bestseller-cart-btn {
   position: relative;
   overflow: hidden;
-  padding: 0.68rem 0.75rem;
-  border-radius: 3px;
-  border: none;
-  background: var(--brand-orange, #E86B32);
-  color: #ffffff;
+  min-height: 42px;
+  padding: 0.68rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #F4834A 0%, #DF5519 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 20px -6px rgba(223, 85, 25, 0.45);
+  color: #FFFFFF;
   font-family: var(--font-sans, 'DM Sans', sans-serif);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.25s ease, transform 0.25s ease;
+  transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .hero-bestseller-cart-btn:hover:not(:disabled) {
-  background: #f07640;
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #FA8E56 0%, #E86227 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 12px 24px -6px rgba(223, 85, 25, 0.6);
+  transform: translateY(-1.5px);
 }
 
 .hero-bestseller-cart-btn:disabled {
@@ -1470,26 +1480,32 @@
 }
 
 .hero-bestseller-link-btn {
+  min-height: 42px;
   padding: 0.68rem 0.75rem;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
   font-family: var(--font-sans, 'DM Sans', sans-serif);
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.25s ease, border-color 0.25s ease;
+  white-space: nowrap;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
 
 .hero-bestseller-link-btn:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1.5px);
 }
 
 @media (max-width: 1080px) {
@@ -2180,15 +2196,15 @@ html {
     pointer-events: auto !important;
   }
   .slide-actions .btn {
-    padding: 0.65rem 1.15rem !important;
-    font-size: 0.76rem !important;
+    padding: 0.68rem 1.2rem !important;
+    font-size: 0.74rem !important;
     white-space: nowrap !important;
     flex: 0 1 auto !important;
-    min-height: 42px !important;
+    min-height: 44px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    border-radius: 3px !important;
+    border-radius: 10px !important;
     touch-action: manipulation !important;
   }
 }
