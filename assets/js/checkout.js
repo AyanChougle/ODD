@@ -1127,6 +1127,13 @@ function setFieldValidationState(inputId, hintId, isValid, message) {
 }
 
 const BUILTIN_GEO_HUBS = [
+  { area: 'Mahim', city: 'Mumbai', state: 'Maharashtra', pincode: '400016', keywords: 'mahim shitla devi shitala devi lady jamshedji lj road cadell road mumbai' },
+  { area: 'Dadar', city: 'Mumbai', state: 'Maharashtra', pincode: '400014', keywords: 'dadar shivaji park tilak bridge mumbai' },
+  { area: 'Matunga', city: 'Mumbai', state: 'Maharashtra', pincode: '400019', keywords: 'matunga kings circle five gardens mumbai' },
+  { area: 'Wadala', city: 'Mumbai', state: 'Maharashtra', pincode: '400037', keywords: 'wadala antop hill kokri agar mumbai' },
+  { area: 'Bandra East', city: 'Mumbai', state: 'Maharashtra', pincode: '400051', keywords: 'bandra east bkc kherwadi mumbai' },
+  { area: 'Juhu', city: 'Mumbai', state: 'Maharashtra', pincode: '400049', keywords: 'juhu tara road vile parle west mumbai' },
+  { area: 'Colaba', city: 'Mumbai', state: 'Maharashtra', pincode: '400005', keywords: 'colaba cuffe parade fort gateway mumbai' },
   { area: 'Andheri West', city: 'Mumbai', state: 'Maharashtra', pincode: '400053', keywords: 'andheri west lokhandwala versova mumbai' },
   { area: 'Andheri East', city: 'Mumbai', state: 'Maharashtra', pincode: '400069', keywords: 'andheri east chakala marol sahar mumbai' },
   { area: 'Bandra West', city: 'Mumbai', state: 'Maharashtra', pincode: '400050', keywords: 'bandra west pali hill carter road mumbai' },
@@ -1210,6 +1217,29 @@ function matchLocalGeoHubs(query) {
   return scored.slice(0, 6).map(s => s.item);
 }
 
+function inferIndianCityFromPincode(pincode) {
+  const p = String(pincode || '').trim();
+  if (!/^\d{6}$/.test(p)) return '';
+  if (p.startsWith('4006')) return 'Thane';
+  if (p.startsWith('4007')) return 'Navi Mumbai';
+  if (p.startsWith('400')) return 'Mumbai';
+  if (p.startsWith('411')) return 'Pune';
+  if (p.startsWith('110')) return 'New Delhi';
+  if (p.startsWith('122')) return 'Gurugram';
+  if (p.startsWith('2013')) return 'Noida';
+  if (p.startsWith('560')) return 'Bengaluru';
+  if (p.startsWith('500')) return 'Hyderabad';
+  if (p.startsWith('600')) return 'Chennai';
+  if (p.startsWith('700')) return 'Kolkata';
+  if (p.startsWith('380')) return 'Ahmedabad';
+  if (p.startsWith('395')) return 'Surat';
+  if (p.startsWith('302')) return 'Jaipur';
+  if (p.startsWith('160')) return 'Chandigarh';
+  if (p.startsWith('226')) return 'Lucknow';
+  if (p.startsWith('682')) return 'Kochi';
+  return '';
+}
+
 async function fetchPostalSuggestions(query) {
   const q = String(query || '').trim();
   if (!q) return [];
@@ -1221,40 +1251,109 @@ async function fetchPostalSuggestions(query) {
   const isTextKeyword = !/^\d+$/.test(q) && q.length >= 3;
   if (!isSixPin && !isTextKeyword) return localHits;
 
+  const seen = new Set();
+  const combined = [];
+  const pushHit = (hit) => {
+    if (!hit || !hit.area || !hit.city || !/^\d{6}$/.test(String(hit.pincode || ''))) return;
+    const key = `${hit.area}|${hit.street || ''}|${hit.pincode}`.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    combined.push(hit);
+  };
+
   try {
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
-    const url = isSixPin
-      ? `https://api.postalpincode.in/pincode/${encodeURIComponent(q)}`
-      : `https://api.postalpincode.in/postoffice/${encodeURIComponent(q)}`;
-    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
-    if (timer) clearTimeout(timer);
-    if (res && res.ok) {
-      const json = await res.json();
-      const offices = Array.isArray(json) && json[0]?.Status === 'Success' && Array.isArray(json[0].PostOffice)
-        ? json[0].PostOffice
-        : [];
-      const seen = new Set();
-      const apiHits = [];
-      for (const po of offices) {
-        const area = String(po.Name || '').trim();
-        const city = String(po.District || po.Division || po.Block || '').trim();
-        const state = String(po.State || '').trim();
-        const pincode = String(po.Pincode || '').trim();
-        const key = `${area}|${city}|${pincode}`.toLowerCase();
-        if (!area || !city || !/^\d{6}$/.test(pincode) || seen.has(key)) continue;
-        seen.add(key);
-        apiHits.push({ area, city, state, pincode });
-        if (apiHits.length >= 6) break;
+    if (isSixPin) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+      const res = await fetch(`https://api.postalpincode.in/pincode/${encodeURIComponent(q)}`, ctrl ? { signal: ctrl.signal } : undefined);
+      if (timer) clearTimeout(timer);
+      if (res && res.ok) {
+        const json = await res.json();
+        const offices = Array.isArray(json) && json[0]?.Status === 'Success' && Array.isArray(json[0].PostOffice)
+          ? json[0].PostOffice
+          : [];
+        for (const po of offices) {
+          pushHit({
+            area: String(po.Name || '').trim(),
+            city: String(po.District || po.Division || po.Block || inferIndianCityFromPincode(q) || '').trim(),
+            state: String(po.State || '').trim(),
+            pincode: String(po.Pincode || '').trim()
+          });
+          if (combined.length >= 6) break;
+        }
       }
-      const merged = apiHits.length ? apiHits : localHits;
-      _geoLookupCache.set(cacheKey, merged);
-      return merged;
+    } else {
+      // Query Photon OpenStreetMap Maps Geocoder first for real streets, landmarks & areas in India
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3800) : null;
+      const photonQuery = /\bindia\b/i.test(q) ? q : `${q}, India`;
+      const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(photonQuery)}&limit=8&lang=en`;
+      const res = await fetch(photonUrl, ctrl ? { signal: ctrl.signal } : undefined);
+      if (timer) clearTimeout(timer);
+      if (res && res.ok) {
+        const json = await res.json();
+        const features = Array.isArray(json?.features) ? json.features : [];
+        for (const f of features) {
+          const p = f?.properties || {};
+          if (p.countrycode && String(p.countrycode).toUpperCase() !== 'IN') continue;
+          if (p.country && String(p.country).toLowerCase() !== 'india') continue;
+          const pincode = String(p.postcode || '').replace(/\D/g, '').slice(0, 6);
+          if (!/^\d{6}$/.test(pincode)) continue;
+          const rawCity = String(p.city || p.town || p.village || '').trim();
+          const districtOrWard = String(p.district || p.county || '').trim();
+          const cleanDistrict = /\bward\b/i.test(districtOrWard) ? '' : districtOrWard;
+          const city = rawCity || inferIndianCityFromPincode(pincode) || cleanDistrict || String(p.state || '').trim();
+          const street = String(p.street || '').trim();
+          const name = String(p.name || p.locality || street || '').trim();
+          const areaLabel = street && name && !name.toLowerCase().includes(street.toLowerCase())
+            ? `${name}, ${street}`
+            : (name || street);
+          pushHit({
+            area: areaLabel,
+            street,
+            city,
+            state: String(p.state || '').trim(),
+            pincode
+          });
+          if (combined.length >= 6) break;
+        }
+      }
+
+      // Fallback to India Post postoffice search only if Photon returned nothing
+      if (!combined.length && !localHits.length) {
+        const kw = extractGeoSearchKeyword(q);
+        if (kw && kw.length >= 3) {
+          const ctrl2 = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 3200) : null;
+          const res2 = await fetch(`https://api.postalpincode.in/postoffice/${encodeURIComponent(kw)}`, ctrl2 ? { signal: ctrl2.signal } : undefined);
+          if (timer2) clearTimeout(timer2);
+          if (res2 && res2.ok) {
+            const json2 = await res2.json();
+            const offices2 = Array.isArray(json2) && json2[0]?.Status === 'Success' && Array.isArray(json2[0].PostOffice)
+              ? json2[0].PostOffice
+              : [];
+            for (const po of offices2) {
+              pushHit({
+                area: String(po.Name || '').trim(),
+                city: String(po.District || po.Division || po.Block || '').trim(),
+                state: String(po.State || '').trim(),
+                pincode: String(po.Pincode || '').trim()
+              });
+              if (combined.length >= 6) break;
+            }
+          }
+        }
+      }
     }
   } catch (_) {}
 
-  _geoLookupCache.set(cacheKey, localHits);
-  return localHits;
+  for (const h of localHits) {
+    if (combined.length >= 6) break;
+    pushHit(h);
+  }
+  const finalHits = combined.length ? combined : localHits;
+  _geoLookupCache.set(cacheKey, finalHits);
+  return finalHits;
 }
 
 function updateDeliveryAddressPreview() {
@@ -1396,8 +1495,9 @@ function initCheckoutLiveValidationAndGeo() {
       } else if (el === cityEl) {
         triggerGeoLookup(el.value);
       } else if (el === addrEl) {
-        const keyword = extractGeoSearchKeyword(el.value);
-        triggerGeoLookup(keyword);
+        const rawAddr = el.value.trim();
+        const pinInAddr = rawAddr.match(/\b\d{6}\b/);
+        triggerGeoLookup(pinInAddr ? pinInAddr[0] : rawAddr);
       }
     };
     el.addEventListener('input', handleGeoInput);
