@@ -251,6 +251,7 @@
   text-align: center;
   white-space: nowrap;
   min-height: 42px;
+  border-radius: 9999px;
 }
 
 .product-tagline {
