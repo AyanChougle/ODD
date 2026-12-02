@@ -1695,22 +1695,77 @@ function initEditorialMotion() {
     updateBar();
   }
 
-  // Interactive cursor specular sheen on architectural cards
+  // Interactive cursor specular sheen on architectural cards + Magnetic Cursor & Bento Micro-Click buttons
+  const btnSelector =
+    ".btn, .btn-pill-orange, .btn-pill-glass, .hero-bestseller-cart-btn, .hero-bestseller-link-btn, .cart-explore-add-btn, .banner-btn, .cart-trigger-btn, .qv-add-btn, .qv-buy-btn, .compare-buy-btn, .search-add-btn, .footer-whatsapp-btn";
+
   if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    let activeMagBtn = null;
+    const resetMag = (btn) => {
+      if (!btn) return;
+      btn.style.setProperty("--mag-x", "0px");
+      btn.style.setProperty("--mag-y", "0px");
+    };
+
     document.addEventListener(
       "pointermove",
       (e) => {
         const card = e.target.closest(".product-card, .cart-explore-card, .compare-card");
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-        const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-        card.style.setProperty("--mx", `${x.toFixed(1)}%`);
-        card.style.setProperty("--my", `${y.toFixed(1)}%`);
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+          const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+          card.style.setProperty("--mx", `${x.toFixed(1)}%`);
+          card.style.setProperty("--my", `${y.toFixed(1)}%`);
+        }
+
+        const btn = e.target.closest(btnSelector);
+        if (activeMagBtn && activeMagBtn !== btn) {
+          resetMag(activeMagBtn);
+          activeMagBtn = null;
+        }
+        if (btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true") {
+          activeMagBtn = btn;
+          const r = btn.getBoundingClientRect();
+          const relX = (e.clientX - r.left) / Math.max(1, r.width);
+          const relY = (e.clientY - r.top) / Math.max(1, r.height);
+          const pullX = Math.max(-5, Math.min(5, (relX - 0.5) * 10));
+          const pullY = Math.max(-4, Math.min(4, (relY - 0.5) * 8));
+          btn.style.setProperty("--mag-x", `${pullX.toFixed(2)}px`);
+          btn.style.setProperty("--mag-y", `${pullY.toFixed(2)}px`);
+          btn.style.setProperty("--bx", `${(relX * 100).toFixed(1)}%`);
+          btn.style.setProperty("--by", `${(relY * 100).toFixed(1)}%`);
+        }
       },
       { passive: true },
     );
+
+    document.addEventListener("pointerleave", () => {
+      if (activeMagBtn) {
+        resetMag(activeMagBtn);
+        activeMagBtn = null;
+      }
+    });
   }
+
+  // Bento Micro-Click tactile detent on pointer/touch press
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      const btn = e.target.closest(btnSelector);
+      if (!btn || btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
+      btn.classList.add("is-bento-pressed");
+      const release = () => {
+        btn.classList.remove("is-bento-pressed");
+        window.removeEventListener("pointerup", release);
+        window.removeEventListener("pointercancel", release);
+      };
+      window.addEventListener("pointerup", release, { passive: true });
+      window.addEventListener("pointercancel", release, { passive: true });
+      setTimeout(release, 180);
+    },
+    { passive: true },
+  );
 }
 
 function showToast(message) {
