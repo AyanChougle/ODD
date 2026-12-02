@@ -1031,11 +1031,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .cart-item-details h4 {
-    font-family: var(--font-sans) !important;
-    font-size: 0.96rem !important;
-    font-weight: 700 !important;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    font-family: var(--font-serif) !important;
+    font-size: 1.18rem !important;
+    font-weight: 400 !important;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
     margin: 0 0 0.25rem;
 }
 
@@ -2500,11 +2500,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .section-title {
   font-family: var(--font-serif) !important; font-weight: 400; letter-spacing: -.035em; text-rendering: optimizeLegibility;
 }
-.product-detail-title, .qv-title, .slide-title, .compare-title {
+.product-detail-title, .qv-title, .slide-title, .compare-title, .product-name, .product-card-title {
   font-family: var(--font-name, 'Doren Perfume Serif', 'Doren Perfume', 'Doren', serif) !important; font-weight: 400; letter-spacing: 0.015em; text-rendering: optimizeLegibility;
-}
-.product-name, .product-card-title {
-  font-family: var(--font-sans) !important; font-weight: 700 !important; letter-spacing: -0.015em; text-rendering: optimizeLegibility;
 }
 .product-detail-title { line-height: 1.06; }
 .product-tagline-italic { line-height: 1.65; }
@@ -2929,13 +2926,14 @@ body.drawer-open { overflow:hidden; }
   margin: 0 !important;
 }
 
-/* Display Section Headings Only (Doren Serif); Product Card/UI Headings use DM Sans for crisp balance */
-h1, .section-title, .acc-section-title, .page-hero .section-title, .footer-signup-title {
+/* Display & Product Title Typography (Doren Perfume Serif) across all perfume names */
+h1, .section-title, .acc-section-title, .page-hero .section-title, .footer-signup-title,
+.product-card .product-name, .cart-item-details h4, .hero-bestseller-name, .cart-explore-title, .cart-page-product-copy > a {
   font-family: var(--font-serif, 'Doren Perfume Serif', 'Doren Perfume', 'Doren', Georgia, serif) !important;
   font-weight: 400 !important;
 }
 
-.cart-header h3, .cart-summary-heading, .product-card .product-name, .cart-item-details h4, .hero-bestseller-name, .cart-explore-title {
+.cart-header h3, .cart-summary-heading {
   font-family: var(--font-sans) !important;
   font-weight: 700 !important;
 }
@@ -2987,8 +2985,8 @@ h3.product-card-title,
 h3.product-name,
 .cart-drawer-item-title,
 .cart-item-name {
-  font-family: var(--font-sans) !important;
-  font-weight: 700 !important;
+  font-family: 'Doren Perfume Serif', 'Doren Perfume', 'Doren', Georgia, serif !important;
+  font-weight: 400 !important;
 }
 
 

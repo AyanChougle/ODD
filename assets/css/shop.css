@@ -221,13 +221,13 @@
 }
 
 .product-name {
-  font-family: var(--font-sans) !important;
-  font-size: 1.12rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: 'Doren Perfume Serif', 'Doren Perfume', 'Doren', serif !important;
+  font-size: 1.48rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
   margin: 0 0 0.45rem;
   color: var(--text-main);
-  line-height: 1.25;
+  line-height: 1.15;
 }
 
 .product-card .product-detail-price {

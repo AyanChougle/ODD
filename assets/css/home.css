@@ -1414,13 +1414,13 @@
 }
 
 .hero-bestseller-name {
-  font-family: var(--font-sans, 'DM Sans', sans-serif) !important;
-  font-size: 1.32rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-family: 'Doren Perfume Serif', 'Doren Perfume', 'Doren', var(--font-serif, serif) !important;
+  font-size: 1.7rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
   color: #ffffff;
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.08;
 }
 
 .hero-bestseller-price {
@@ -1434,9 +1434,9 @@
 
 .hero-bestseller-tagline {
   font-family: var(--font-sans, 'DM Sans', sans-serif);
-  font-size: 0.82rem;
-  font-style: normal;
-  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.7);
   margin: 0 0 1rem;
   line-height: 1.45;
   text-align: left;
