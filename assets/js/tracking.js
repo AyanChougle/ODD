@@ -238,6 +238,12 @@ async function submitOrderTracking(event) {
             ${isPaidOrder ? 'Verified & Paid' : (isCodOrder ? `Collect ₹${amountNum} on Delivery` : 'Processing')}
           </span>
         </div>
+        ${(order.shipping_address || order.address) ? `
+          <div style="margin:0 0 16px; padding:10px 14px; border-radius:6px; font-size:0.82rem; background:#faf7f3; border:1px solid #e7e0d8; color:#1c1917;">
+            <strong style="display:block; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:#E86B32; margin-bottom:2px;">Delivery Address &amp; Pincode</strong>
+            <span>${trackingEscape(order.shipping_address || order.address)}</span>
+          </div>
+        ` : ''}
         ${(order.tracking_number || order.trackingNumber) ? `
           <div class="tracking-courier-banner" style="background:#f8f9fa; border:1px solid #e5e7eb; border-radius:8px; padding:14px 18px; margin:16px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
             <div>

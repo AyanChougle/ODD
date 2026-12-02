@@ -143,6 +143,7 @@ function initCustomerCheckoutSession() {
               if (addrInput && !addrInput.value) addrInput.value = defAddr.street || defAddr.address || '';
               if (cityInput && !cityInput.value) cityInput.value = defAddr.city || '';
               if (pinInput && !pinInput.value) pinInput.value = defAddr.pin || defAddr.pincode || '';
+              if (typeof updateDeliveryAddressPreview === 'function') updateDeliveryAddressPreview();
             }
           }
         } catch (e) {}
@@ -592,12 +593,15 @@ async function processPageOrder(e) {
     ''
   ).trim();
 
-  const phone = (
+  const rawPhone = (
     document.getElementById('chk-phone')?.value ||
     document.getElementById('mobile')?.value ||
     document.getElementById('phone')?.value ||
     ''
   ).trim();
+
+  const phoneCheck = isValidIndianPhone(rawPhone);
+  const phone = phoneCheck.normalized || rawPhone;
 
   const email = (
     document.getElementById('chk-email')?.value ||
@@ -630,16 +634,43 @@ async function processPageOrder(e) {
     'razorpay'
   );
 
-  if (!firstName || !phone || !address) {
-    const msg = 'Please fill in your name, mobile number, and delivery address.';
+  const resetSubmitBtn = (msg, focusId) => {
     if (typeof showToast === 'function') showToast(msg);
     else alert(msg);
+    if (focusId) document.getElementById(focusId)?.focus();
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Confirm & Place Order';
     }
     _orderInProgress = false;
-      return;
+  };
+
+  if (!firstName) {
+    resetSubmitBtn('Please enter your first name.', 'chk-fname');
+    return;
+  }
+  if (!phoneCheck.valid) {
+    setFieldValidationState('chk-phone', 'chk-phone-hint', false, phoneCheck.message);
+    resetSubmitBtn(phoneCheck.message, 'chk-phone');
+    return;
+  }
+  const emailCheck = isValidCheckoutEmail(email);
+  if (!emailCheck.valid) {
+    setFieldValidationState('chk-email', 'chk-email-hint', false, emailCheck.message);
+    resetSubmitBtn(emailCheck.message, 'chk-email');
+    return;
+  }
+  if (!address || address.length < 5) {
+    resetSubmitBtn('Please enter your complete street address or area.', 'chk-address');
+    return;
+  }
+  if (!city || city.length < 2) {
+    resetSubmitBtn('Please enter your delivery city.', 'chk-city');
+    return;
+  }
+  if (!/^\d{6}$/.test(pincode)) {
+    resetSubmitBtn('Please enter a valid 6-digit Indian pincode.', 'chk-pincode');
+    return;
   }
 
   // Check coupon usage limit against email before finalizing
@@ -1047,8 +1078,296 @@ async function completeOrderPlacement(orderId, firstName, lastName, phone, email
   window.location.href = 'order-tracking.html?orderId=' + encodeURIComponent(assignedOrderId);
 }
 
+function normalizeIndianPhone(raw) {
+  let digits = String(raw ?? '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  return digits;
+}
+
+function isValidIndianPhone(raw) {
+  const digits = normalizeIndianPhone(raw);
+  if (digits.length !== 10) {
+    return {
+      valid: false,
+      normalized: digits,
+      message: `Enter a valid 10-digit mobile number (${digits.length}/10 digits).`
+    };
+  }
+  return {
+    valid: true,
+    normalized: digits,
+    message: 'Verified 10-digit mobile number'
+  };
+}
+
+function isValidCheckoutEmail(raw) {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed || !trimmed.includes('@')) {
+    return { valid: false, message: 'Email address must include @ and a valid domain.' };
+  }
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+  if (!ok) {
+    return { valid: false, message: 'Please enter a valid email address (e.g. name@domain.com).' };
+  }
+  return { valid: true, message: 'Verified email format' };
+}
+
+function setFieldValidationState(inputId, hintId, isValid, message) {
+  const input = document.getElementById(inputId);
+  const hint = document.getElementById(hintId);
+  if (input) {
+    input.classList.toggle('is-valid', Boolean(isValid));
+    input.classList.toggle('is-error', isValid === false);
+  }
+  if (hint) {
+    hint.textContent = message || '';
+    hint.className = 'chk-field-hint' + (isValid === true ? ' is-valid' : (isValid === false ? ' is-error' : ''));
+  }
+}
+
+const BUILTIN_GEO_HUBS = [
+  { area: 'Andheri West', city: 'Mumbai', state: 'Maharashtra', pincode: '400053', keywords: 'andheri west lokhandwala versova mumbai' },
+  { area: 'Andheri East', city: 'Mumbai', state: 'Maharashtra', pincode: '400069', keywords: 'andheri east chakala marol sahar mumbai' },
+  { area: 'Bandra West', city: 'Mumbai', state: 'Maharashtra', pincode: '400050', keywords: 'bandra west pali hill carter road mumbai' },
+  { area: 'Lower Parel', city: 'Mumbai', state: 'Maharashtra', pincode: '400013', keywords: 'lower parel worli peninsula mumbai' },
+  { area: 'Powai', city: 'Mumbai', state: 'Maharashtra', pincode: '400076', keywords: 'powai hiranandani chandivali mumbai' },
+  { area: 'Thane West', city: 'Thane', state: 'Maharashtra', pincode: '400601', keywords: 'thane west ghodbunder naupada' },
+  { area: 'Vashi', city: 'Navi Mumbai', state: 'Maharashtra', pincode: '400703', keywords: 'vashi navi mumbai sector 17 palm beach' },
+  { area: 'Koregaon Park', city: 'Pune', state: 'Maharashtra', pincode: '411001', keywords: 'koregaon park kp camp pune' },
+  { area: 'Baner', city: 'Pune', state: 'Maharashtra', pincode: '411045', keywords: 'baner balewadi pashan pune' },
+  { area: 'Connaught Place', city: 'New Delhi', state: 'Delhi', pincode: '110001', keywords: 'connaught place cp central delhi new delhi' },
+  { area: 'South Extension', city: 'New Delhi', state: 'Delhi', pincode: '110049', keywords: 'south ex defence colony hauz khas delhi' },
+  { area: 'DLF Cyber City', city: 'Gurugram', state: 'Haryana', pincode: '122002', keywords: 'gurugram gurgaon dlf phase cyber city' },
+  { area: 'Sector 18', city: 'Noida', state: 'Uttar Pradesh', pincode: '201301', keywords: 'noida sector 18 atta film city' },
+  { area: 'Koramangala', city: 'Bengaluru', state: 'Karnataka', pincode: '560034', keywords: 'koramangala bangalore bengaluru 4th block' },
+  { area: 'Indiranagar', city: 'Bengaluru', state: 'Karnataka', pincode: '560038', keywords: 'indiranagar bangalore bengaluru 100 feet road' },
+  { area: 'Whitefield', city: 'Bengaluru', state: 'Karnataka', pincode: '560066', keywords: 'whitefield itpl bangalore bengaluru' },
+  { area: 'Banjara Hills', city: 'Hyderabad', state: 'Telangana', pincode: '500034', keywords: 'banjara hills jubilee hills hyderabad' },
+  { area: 'Gachibowli', city: 'Hyderabad', state: 'Telangana', pincode: '500032', keywords: 'gachibowli hitech city madhapur hyderabad' },
+  { area: 'T. Nagar', city: 'Chennai', state: 'Tamil Nadu', pincode: '600017', keywords: 't nagar thyagaraya nagar chennai' },
+  { area: 'Adyar', city: 'Chennai', state: 'Tamil Nadu', pincode: '600020', keywords: 'adyar besant nagar chennai' },
+  { area: 'Park Street', city: 'Kolkata', state: 'West Bengal', pincode: '700016', keywords: 'park street camac street kolkata' },
+  { area: 'Salt Lake', city: 'Kolkata', state: 'West Bengal', pincode: '700091', keywords: 'salt lake bidhannagar sector v kolkata' },
+  { area: 'Navrangpura', city: 'Ahmedabad', state: 'Gujarat', pincode: '380009', keywords: 'navrangpura cg road satellite ahmedabad' },
+  { area: 'Adajan', city: 'Surat', state: 'Gujarat', pincode: '395009', keywords: 'adajan vesu pal surat' },
+  { area: 'Malviya Nagar', city: 'Jaipur', state: 'Rajasthan', pincode: '302017', keywords: 'malviya nagar vaishali nagar jaipur' },
+  { area: 'Sector 17', city: 'Chandigarh', state: 'Chandigarh', pincode: '160017', keywords: 'sector 17 chandigarh mohali' },
+  { area: 'Gomti Nagar', city: 'Lucknow', state: 'Uttar Pradesh', pincode: '226010', keywords: 'gomti nagar hazratganj lucknow' },
+  { area: 'Edappally', city: 'Kochi', state: 'Kerala', pincode: '682024', keywords: 'edappally mg road kochi ernakulam' }
+];
+
+const _geoLookupCache = new Map();
+
+function matchLocalGeoHubs(query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return [];
+  return BUILTIN_GEO_HUBS.filter(item =>
+    item.pincode.startsWith(q) ||
+    item.area.toLowerCase().includes(q) ||
+    item.city.toLowerCase().includes(q) ||
+    item.keywords.includes(q)
+  ).slice(0, 6);
+}
+
+async function fetchPostalSuggestions(query) {
+  const q = String(query || '').trim();
+  if (!q) return [];
+  const cacheKey = q.toLowerCase();
+  if (_geoLookupCache.has(cacheKey)) return _geoLookupCache.get(cacheKey);
+
+  const localHits = matchLocalGeoHubs(q);
+  const isSixPin = /^\d{6}$/.test(q);
+  const isTextKeyword = !/^\d+$/.test(q) && q.length >= 3;
+  if (!isSixPin && !isTextKeyword) return localHits;
+
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+    const url = isSixPin
+      ? `https://api.postalpincode.in/pincode/${encodeURIComponent(q)}`
+      : `https://api.postalpincode.in/postoffice/${encodeURIComponent(q)}`;
+    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (timer) clearTimeout(timer);
+    if (res && res.ok) {
+      const json = await res.json();
+      const offices = Array.isArray(json) && json[0]?.Status === 'Success' && Array.isArray(json[0].PostOffice)
+        ? json[0].PostOffice
+        : [];
+      const seen = new Set();
+      const apiHits = [];
+      for (const po of offices) {
+        const area = String(po.Name || '').trim();
+        const city = String(po.District || po.Division || po.Block || '').trim();
+        const state = String(po.State || '').trim();
+        const pincode = String(po.Pincode || '').trim();
+        const key = `${area}|${city}|${pincode}`.toLowerCase();
+        if (!area || !city || !/^\d{6}$/.test(pincode) || seen.has(key)) continue;
+        seen.add(key);
+        apiHits.push({ area, city, state, pincode });
+        if (apiHits.length >= 6) break;
+      }
+      const merged = apiHits.length ? apiHits : localHits;
+      _geoLookupCache.set(cacheKey, merged);
+      return merged;
+    }
+  } catch (_) {}
+
+  _geoLookupCache.set(cacheKey, localHits);
+  return localHits;
+}
+
+function updateDeliveryAddressPreview() {
+  const box = document.getElementById('chk-delivery-preview');
+  if (!box) return;
+  const addr = (document.getElementById('chk-address')?.value || '').trim();
+  const city = (document.getElementById('chk-city')?.value || '').trim();
+  const pin = (document.getElementById('chk-pincode')?.value || '').trim();
+  if (!addr && !city && !pin) {
+    box.hidden = true;
+    return;
+  }
+  const locationTail = [city, pin].filter(Boolean).join(' — ');
+  const fullLine = [addr, locationTail].filter(Boolean).join(', ');
+  box.innerHTML = `<strong>Delivery Address &amp; Pincode</strong><span>${checkoutEscape(fullLine)}</span>`;
+  box.hidden = false;
+}
+
+function initCheckoutLiveValidationAndGeo() {
+  const phoneEl = document.getElementById('chk-phone');
+  const emailEl = document.getElementById('chk-email');
+  const addrEl = document.getElementById('chk-address');
+  const cityEl = document.getElementById('chk-city');
+  const pinEl = document.getElementById('chk-pincode');
+  const suggestBox = document.getElementById('chk-geo-suggestions');
+
+  if (phoneEl) {
+    const syncPhone = (showIncompleteError) => {
+      const val = phoneEl.value.trim();
+      if (!val) {
+        setFieldValidationState('chk-phone', 'chk-phone-hint', null, '');
+        return;
+      }
+      const res = isValidIndianPhone(val);
+      if (res.valid) {
+        if (phoneEl.value.trim() !== res.normalized) phoneEl.value = res.normalized;
+        setFieldValidationState('chk-phone', 'chk-phone-hint', true, res.message);
+      } else if (showIncompleteError || normalizeIndianPhone(val).length > 10) {
+        setFieldValidationState('chk-phone', 'chk-phone-hint', false, res.message);
+      } else {
+        setFieldValidationState('chk-phone', 'chk-phone-hint', null, `${normalizeIndianPhone(val).length}/10 digits`);
+      }
+    };
+    phoneEl.addEventListener('input', () => syncPhone(false));
+    phoneEl.addEventListener('blur', () => syncPhone(true));
+    if (phoneEl.value.trim()) syncPhone(false);
+  }
+
+  if (emailEl) {
+    const syncEmail = (showEmptyOrInvalid) => {
+      const val = emailEl.value.trim();
+      if (!val) {
+        setFieldValidationState('chk-email', 'chk-email-hint', null, '');
+        return;
+      }
+      const res = isValidCheckoutEmail(val);
+      if (res.valid) setFieldValidationState('chk-email', 'chk-email-hint', true, res.message);
+      else if (showEmptyOrInvalid) setFieldValidationState('chk-email', 'chk-email-hint', false, res.message);
+      else setFieldValidationState('chk-email', 'chk-email-hint', null, 'Include @ and domain (e.g. name@gmail.com)');
+    };
+    emailEl.addEventListener('input', () => syncEmail(false));
+    emailEl.addEventListener('blur', () => syncEmail(true));
+    if (emailEl.value.trim()) syncEmail(false);
+  }
+
+  let geoTimer = null;
+  const hideGeo = () => {
+    if (suggestBox) suggestBox.hidden = true;
+  };
+
+  const renderGeoSuggestions = (items, queryLabel) => {
+    if (!suggestBox) return;
+    if (!items.length) {
+      suggestBox.hidden = true;
+      return;
+    }
+    suggestBox.innerHTML =
+      `<div class="chk-geo-header">Matching Areas &amp; Pincodes (${checkoutEscape(queryLabel)})</div>` +
+      items.map((item, idx) => `
+        <button type="button" class="chk-geo-item" data-geo-idx="${idx}" role="option">
+          <span class="chk-geo-item-main">
+            <strong>${checkoutEscape(item.area)}</strong>
+            <span>${checkoutEscape(item.city)}${item.state ? `, ${checkoutEscape(item.state)}` : ''}</span>
+          </span>
+          <span class="chk-geo-pin-pill">${checkoutEscape(item.pincode)}</span>
+        </button>
+      `).join('');
+    suggestBox.hidden = false;
+
+    suggestBox.querySelectorAll('.chk-geo-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const picked = items[Number(btn.dataset.geoIdx)];
+        if (!picked) return;
+        if (cityEl) cityEl.value = picked.city;
+        if (pinEl) pinEl.value = picked.pincode;
+        if (addrEl) {
+          const cur = addrEl.value.trim();
+          const areaLower = picked.area.toLowerCase();
+          if (!cur) addrEl.value = picked.area;
+          else if (!cur.toLowerCase().includes(areaLower)) {
+            addrEl.value = cur.length < 18 && !/\d/.test(cur) ? picked.area : `${cur}, ${picked.area}`;
+          }
+        }
+        hideGeo();
+        updateDeliveryAddressPreview();
+        if (typeof showToast === 'function') showToast(`Selected ${picked.area}, ${picked.city} (${picked.pincode})`);
+      });
+    });
+  };
+
+  const triggerGeoLookup = (rawQuery) => {
+    const q = String(rawQuery || '').trim();
+    clearTimeout(geoTimer);
+    if (q.length < 3) {
+      hideGeo();
+      return;
+    }
+    const immediate = matchLocalGeoHubs(q);
+    if (immediate.length) renderGeoSuggestions(immediate, q);
+    geoTimer = setTimeout(async () => {
+      const results = await fetchPostalSuggestions(q);
+      renderGeoSuggestions(results, q);
+    }, 240);
+  };
+
+  [addrEl, cityEl, pinEl].forEach(el => {
+    if (!el) return;
+    el.addEventListener('input', () => {
+      updateDeliveryAddressPreview();
+      if (el === pinEl) {
+        el.value = el.value.replace(/\D/g, '').slice(0, 6);
+        if (el.value.length === 6) triggerGeoLookup(el.value);
+        else if (el.value.length < 3) hideGeo();
+      } else if (el === cityEl) {
+        triggerGeoLookup(el.value);
+      } else if (el === addrEl) {
+        const words = el.value.trim().split(/[\s,]+/).filter(Boolean);
+        const lastToken = words[words.length - 1] || '';
+        triggerGeoLookup(lastToken.length >= 3 ? lastToken : el.value.trim());
+      }
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.chk-shipping-location-wrap')) hideGeo();
+  });
+
+  updateDeliveryAddressPreview();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initCustomerCheckoutSession();
+  initCheckoutLiveValidationAndGeo();
   renderCheckoutSummary();
 
   const chkCouponInput = document.getElementById('chk-coupon-input');

@@ -1594,7 +1594,9 @@ function handleSearchInput(query) {
         product.id === "first-move"
           ? "products-odd-first-move.html"
           : `products-odd-${product.id}.html`;
-      return `<article class="search-result-row"><a class="search-result-visual" href="${detailLink}"><img src="assets/images/${product.bottleImage}?v=8.3" alt="ODD ${product.name}" width="60" height="60" style="aspect-ratio: 1 / 1;"></a><div class="search-result-copy"><a href="${detailLink}" class="search-result-name">${product.name}</a><p>${product.notes}</p><span class="search-stock ${stock > 0 ? "in-stock" : "out-stock"}"><i></i>${stock > 0 ? "In stock" : "Currently unavailable"}</span></div><div class="search-result-action"><strong>₹${product.price.toLocaleString("en-IN")}</strong><button type="button" class="search-add-btn" data-search-add="${product.id}" ${stock <= 0 ? "disabled" : ""}>${stock > 0 ? "Add to Cart" : "Out of stock"}</button></div></article>`;
+      const thumbImg = product.id === "hamper" ? (product.carouselImage || product.bottleImage) : product.bottleImage;
+      const thumbClass = product.id === "hamper" ? ' class="is-cover"' : "";
+      return `<article class="search-result-row"><a class="search-result-visual" href="${detailLink}"><img${thumbClass} src="assets/images/${thumbImg}?v=8.3" alt="ODD ${product.name}" width="60" height="60" style="aspect-ratio: 1 / 1;"></a><div class="search-result-copy"><a href="${detailLink}" class="search-result-name">${product.name}</a><p>${product.notes}</p><span class="search-stock ${stock > 0 ? "in-stock" : "out-stock"}"><i></i>${stock > 0 ? "In stock" : "Currently unavailable"}</span></div><div class="search-result-action"><strong>₹${product.price.toLocaleString("en-IN")}</strong><button type="button" class="search-add-btn" data-search-add="${product.id}" ${stock <= 0 ? "disabled" : ""}>${stock > 0 ? "Add to Cart" : "Out of stock"}</button></div></article>`;
     })
     .join("");
   resultsContainer.querySelectorAll("[data-search-add]").forEach((button) =>
@@ -1769,6 +1771,9 @@ function initEditorialMotion() {
 }
 
 function showToast(message) {
+  const normalized = String(message ?? "").trim();
+  if (!normalized) return;
+
   let container = document.getElementById("toast-container");
   if (!container) {
     container = document.createElement("div");
@@ -1776,9 +1781,28 @@ function showToast(message) {
     container.className = "toast-container";
     document.body.appendChild(container);
   }
+
+  // Deduplicate identical active toast messages so double-calls never stack twice
+  const existing = [...container.querySelectorAll(".toast")].find(
+    (node) => node.dataset.toastMsg === normalized,
+  );
+  if (existing) {
+    if (existing._hideTimer) clearTimeout(existing._hideTimer);
+    if (existing._removeTimer) clearTimeout(existing._removeTimer);
+    existing.style.opacity = "1";
+    existing.style.transform = "translateY(0)";
+    existing._hideTimer = setTimeout(() => {
+      existing.style.opacity = "0";
+      existing.style.transform = "translateY(20px)";
+      existing._removeTimer = setTimeout(() => existing.remove(), 300);
+    }, 3000);
+    return;
+  }
+
   const toast = document.createElement("div");
   toast.className = "toast";
-  toast.innerText = message;
+  toast.dataset.toastMsg = normalized;
+  toast.innerText = normalized;
   container.appendChild(toast);
 
   // Trigger reflow
@@ -1786,10 +1810,10 @@ function showToast(message) {
   toast.style.opacity = "1";
   toast.style.transform = "translateY(0)";
 
-  setTimeout(() => {
+  toast._hideTimer = setTimeout(() => {
     toast.style.opacity = "0";
     toast.style.transform = "translateY(20px)";
-    setTimeout(() => toast.remove(), 300);
+    toast._removeTimer = setTimeout(() => toast.remove(), 300);
   }, 3000);
 }
 
