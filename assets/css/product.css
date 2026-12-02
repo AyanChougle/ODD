@@ -156,7 +156,7 @@
 
 .gallery-dot.active {
   width: 24px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--brand-orange);
 }
 
@@ -226,10 +226,10 @@
   background: #f0e9e4;
   color: #a0401b;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 0.3rem 0.7rem;
-  border-radius: 99px;
+  padding: 0.25rem 0.55rem;
+  border-radius: 2px;
   letter-spacing: 0.05em;
 }
 
@@ -606,11 +606,11 @@ main {
   margin-top: 1rem;
 }
 .product-note-pills span {
-  padding: 0.42rem 0.72rem;
+  padding: 0.36rem 0.68rem;
   border: 1px solid var(--border-color);
-  border-radius: 999px;
+  border-radius: 2px;
   color: var(--text-main);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
 }
 .product-wear-ratings {
   display: grid;
@@ -779,13 +779,13 @@ main {
 .note-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding: 0.42rem 0.78rem;
-  border-radius: 999px;
+  min-height: 30px;
+  padding: 0.35rem 0.72rem;
+  border-radius: 2px;
   background: #fff;
   border-color: #e8e1da;
   font-size: 0.75rem;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
 }
 
 /* --- Customer Reviews & Feedback Section --- */
@@ -1048,12 +1048,12 @@ main {
 }
 .review-filter-pill {
   padding: 0.36rem 0.78rem;
-  border: 1px solid rgba(18, 18, 18, 0.12);
-  border-radius: 999px;
+  border: 1px solid rgba(18, 18, 18, 0.14);
+  border-radius: 2px;
   background: #ffffff;
   color: var(--text-main);
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.74rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1110,8 +1110,8 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
-  padding: 0.14rem 0.5rem;
-  border-radius: 999px;
+  padding: 0.14rem 0.45rem;
+  border-radius: 2px;
   background: #fbf3ee;
   color: var(--brand-orange, #E86B32);
   border: 1px solid rgba(232, 107, 50, 0.22);
@@ -1130,8 +1130,8 @@ main {
   gap: 0.45rem;
 }
 .product-review-tag {
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  border-radius: 2px;
   background: #ffffff;
   border: 1px solid rgba(18, 18, 18, 0.08);
   font-size: 0.7rem;
@@ -1359,7 +1359,7 @@ main {
   background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(6px);
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 3px;
   color: rgba(255, 255, 255, 0.75);
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;

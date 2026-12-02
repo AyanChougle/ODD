@@ -364,7 +364,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ==========================================================================
-   5. Buttons
+   5. Buttons (Architectural Luxury — Tailored Sharp Corners & Satin Sheen)
    ========================================================================== */
 .btn { text-decoration: none;
     display: inline-flex;
@@ -373,30 +373,31 @@ h1, h2, h3, h4, h5, h6 {
     gap: 0.5rem;
     font-family: var(--font-sans);
     font-weight: 600;
-    font-size: 0.85rem;
-    letter-spacing: 0.06em;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     border: none;
+    border-radius: 3px;
     cursor: pointer;
-    transition: var(--transition);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
 }
 
 .btn-sm {
-    padding: 0.55rem 1.2rem;
-    font-size: 0.78rem;
+    padding: 0.55rem 1.15rem;
+    font-size: 0.75rem;
 }
 
 .btn-lg {
-    padding: 0.9rem 2.2rem;
-    font-size: 0.9rem;
+    padding: 0.9rem 2rem;
+    font-size: 0.85rem;
 }
 
 .btn-primary {
     background-color: var(--brand-orange);
     color: var(--text-light);
-    border-radius: var(--radius-full);
+    border-radius: 3px;
 }
 
 .btn-primary:hover {
@@ -407,79 +408,120 @@ h1, h2, h3, h4, h5, h6 {
 .btn-outline {
     background-color: transparent;
     color: var(--text-main);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-full);
+    border: 1px solid #111111;
+    border-radius: 3px;
 }
 
 .btn-outline:hover {
-    border-color: var(--brand-orange);
-    color: var(--brand-orange);
+    background-color: #111111;
+    border-color: #111111;
+    color: #FFFFFF;
 }
 
 .btn-dark {
-    background-color: var(--bg-dark);
+    background-color: #111111;
     color: var(--text-light);
-    border-radius: var(--radius-full);
+    border: 1px solid #111111;
+    border-radius: 3px;
 }
 
 .btn-dark:hover {
-    background-color: #222222;
+    background-color: var(--brand-orange);
+    border-color: var(--brand-orange);
+    color: #FFFFFF;
 }
 
 .btn.full-width {
     width: 100%;
 }
 
-.btn-pill-orange { text-decoration: none;
+/* Editorial Hero & Featured CTAs: Architectural Frame + Satin Curtain Wipe */
+.btn-pill-orange,
+.btn-pill-glass {
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.65rem;
     font-family: var(--font-sans);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    border: none;
     cursor: pointer;
-    transition: var(--transition);
     position: relative;
     overflow: hidden;
+    border-radius: 2px;
+    padding: 0.92rem 2.15rem;
+    font-size: 0.76rem;
+    isolation: isolate;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, color 0.3s ease, box-shadow 0.32s ease;
+}
+
+.btn-pill-orange {
     background-color: var(--brand-orange);
-    color: var(--text-light);
-    padding: 0.8rem 2rem;
-    border-radius: var(--radius-full);
-    font-size: 0.85rem;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.btn-pill-orange::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #111111;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.44s cubic-bezier(0.19, 1, 0.22, 1);
+    z-index: -1;
 }
 
 .btn-pill-orange:hover {
-    background-color: #D05A28;
+    border-color: rgba(232, 107, 50, 0.75);
+    color: #FFFFFF;
     transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
-.btn-pill-glass { text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-family: var(--font-sans);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: var(--transition);
-    position: relative;
-    overflow: hidden;
-    background-color: rgba(255, 255, 255, 0.08);
-    color: var(--text-light);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+.btn-pill-orange:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+.btn-pill-orange span {
+    display: inline-block;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-pill-orange:hover span {
+    transform: translateX(4px);
+}
+
+.btn-pill-glass {
+    background-color: rgba(14, 14, 18, 0.42);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.32);
     backdrop-filter: blur(8px);
-    border-radius: var(--radius-full);
-    padding: 0.8rem 2rem;
-    font-size: 0.85rem;
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-pill-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform 0.42s cubic-bezier(0.19, 1, 0.22, 1);
+    z-index: -1;
 }
 
 .btn-pill-glass:hover {
-    background-color: rgba(255, 255, 255, 0.15);
+    color: #111111 !important;
+    border-color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+
+.btn-pill-glass:hover::before {
+    transform: scaleY(1);
 }
 
 /* ==========================================================================
@@ -532,11 +574,14 @@ h1, h2, h3, h4, h5, h6 {
     background-color: var(--brand-orange);
     color: var(--text-light);
     border: none;
-    padding: 0.35rem 0.9rem;
-    border-radius: var(--radius-full);
-    font-size: 0.72rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
+    transition: background-color 0.25s ease;
 }
 
 .banner-close {
@@ -731,8 +776,8 @@ h1, h2, h3, h4, h5, h6 {
     background-color: var(--bg-dark);
     color: var(--text-light);
     border: none;
-    padding: 0.45rem 1rem;
-    border-radius: var(--radius-full);
+    padding: 0.45rem 0.9rem;
+    border-radius: 3px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -954,20 +999,21 @@ h1, h2, h3, h4, h5, h6 {
     width: 68px;
     height: 78px;
     flex-shrink: 0;
-    border-radius: 8px;
-    background-color: #FAF8F5;
-    border: 1px solid #ECE7E1;
+    border-radius: 3px;
+    background-color: #F7F4EF;
+    border: none;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    padding: 0.25rem;
+    padding: 0;
 }
 
 .cart-item-img img {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    padding: 0.25rem;
 }
 
 .cart-item-img img.is-cover {
@@ -980,15 +1026,20 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .cart-item-details h4 {
-    font-family: var(--font-serif);
-    font-size: 1rem;
-    margin: 0 0 0.2rem;
+    font-family: var(--font-sans) !important;
+    font-size: 0.96rem !important;
+    font-weight: 700 !important;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.25rem;
 }
 
 .cart-item-details .cart-item-price {
-    font-size: 0.9rem;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
     font-weight: 600;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.45rem;
+    color: var(--text-main);
 }
 
 .qty-controls {
@@ -1955,7 +2006,7 @@ h1, h2, h3, h4, h5, h6 {
         padding: 0 0.55rem !important;
         gap: 0.35rem !important;
         flex-shrink: 0 !important;
-        border-radius: var(--radius-full) !important;
+        border-radius: 3px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -2093,102 +2144,121 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 
-.price-current { color: var(--text-main); font-weight: 700; }
-.price-original { text-decoration: line-through; color: #777; font-weight: 500; font-family: var(--font-sans); }
-.price-discount-pill { background-color: #F4EBE3; color: #A0401B; padding: 0.3rem 0.8rem; border-radius: 20px; font-weight: 700; font-family: var(--font-sans); display: inline-block; line-height: 1; }
-.product-detail-price { display: flex; align-items: center; gap: 0.8rem; font-family: var(--font-sans); }
-.magnetic-btn:hover, .btn-pill-orange:hover, .btn-pill-glass:hover, .cart-trigger-btn:hover { transition: transform 0s !important; }
+.price-current { color: var(--text-main); font-weight: 700; font-family: var(--font-sans); line-height: 1; }
+.price-original { text-decoration: line-through; color: #777; font-weight: 500; font-family: var(--font-sans); font-size: 0.88em; line-height: 1; }
+.price-discount-pill { background-color: #F4EBE3; color: #A0401B; padding: 0.24rem 0.5rem; border-radius: 2px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; font-family: var(--font-mono); display: inline-flex; align-items: center; line-height: 1; }
+.product-detail-price { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem; font-family: var(--font-sans); }
+.magnetic-btn:hover, .btn-pill-orange:hover, .btn-pill-glass:hover, .cart-trigger-btn:hover { transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.28s ease !important; }
 
-/* === Liquid Floating Button === */
-.liquid-btn {
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
-  animation: float-liquid 4s ease-in-out infinite;
-}
-@keyframes float-liquid {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-  100% { transform: translateY(0); }
-}
-.liquid-btn::before {
-  content: \'\';
+/* === Trending Editorial Motion: Scroll Hairline, Curtain Reveal & Satin Sheen === */
+.odd-scroll-progress {
   position: absolute;
-  top: 100%;
   left: 0;
-  width: 200%;
-  height: 200%;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 40%;
-  z-index: -1;
-  transition: all 0.6s ease;
-}
-.liquid-btn:hover::before {
-  top: -50%;
-  animation: spin-liquid 4s linear infinite;
-}
-@keyframes spin-liquid {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand-orange, #E86B32), #f4a27b);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  z-index: 960;
 }
 
+.btn-primary::after,
+.btn-dark::after,
+.btn-pill-orange::after,
+.hero-bestseller-cart-btn::after,
+.cart-explore-add-btn::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -65%;
+  width: 48%;
+  height: 140%;
+  background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
+  transform: skewX(-18deg) translateX(0);
+  pointer-events: none;
+  transition: transform 0.72s cubic-bezier(0.19, 1, 0.22, 1);
+}
 
-/* ==========================================================================
-   Luxury Animations, Smooth Scroll & Micro-Interactions
-   ========================================================================== */
+.btn-primary:hover::after,
+.btn-dark:hover::after,
+.btn-pill-orange:hover::after,
+.hero-bestseller-cart-btn:hover::after,
+.cart-explore-add-btn:hover::after {
+  transform: skewX(-18deg) translateX(360%);
+}
+
 html {
   scroll-behavior: smooth !important;
 }
 
-/* Subtle luxury fade-up animation on scroll */
+/* Smooth architectural curtain reveal on scroll */
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
+  clip-path: inset(0 0 8% 0);
+  transform: translateY(20px) scale(0.988);
+  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+              clip-path 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform, clip-path;
 }
 .reveal-on-scroll.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  clip-path: inset(0 0 0 0);
+  transform: translateY(0) scale(1);
 }
 
-/* Luxury button hover shimmer & liquid float */
+/* Editorial button interactions (no bouncing/floating) */
 .btn-pill-orange, .btn-primary {
   position: relative;
   overflow: hidden;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease !important;
+  border-radius: 3px !important;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease !important;
 }
 .btn-pill-orange:hover, .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(232, 107, 50, 0.35);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(232, 107, 50, 0.28);
 }
 .btn-pill-orange:active, .btn-primary:active {
   transform: translateY(0);
 }
 
-/* Subtle glass button interaction */
 .btn-pill-glass {
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  border-radius: 3px !important;
+  transition: background-color 0.28s ease, border-color 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 .btn-pill-glass:hover {
-  background: rgba(255, 255, 255, 0.16) !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  transform: translateY(-1px);
 }
 
-/* Card hover elevations */
-.product-card, .compare-card {
+/* Cursor-reactive hairline & optical bottle scale on luxury cards */
+.product-card, .cart-explore-card, .compare-card {
+  position: relative;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
 }
-.product-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.08);
-  border-color: rgba(232, 107, 50, 0.25);
+.product-card::after, .cart-explore-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 35%), rgba(232, 107, 50, 0.06), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.product-card:hover::after, .cart-explore-card:hover::after {
+  opacity: 1;
+}
+.product-card:hover, .cart-explore-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(17, 17, 17, 0.07);
+  border-color: rgba(232, 107, 50, 0.38);
 }
 .compare-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+  transform: translateY(-3px);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
 }
 
 /* Bottle image subtle float on hover */
@@ -2256,48 +2326,51 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .section-title {
   font-family: var(--font-serif) !important; font-weight: 400; letter-spacing: -.035em; text-rendering: optimizeLegibility;
 }
-.product-detail-title, .product-name, .qv-title, .slide-title, .compare-title, .product-card-title {
-  font-family: var(--font-name, 'Doren Perfume Serif', 'Doren Perfume', 'Doren', serif) !important; font-weight: 400; letter-spacing: 0.02em; text-rendering: optimizeLegibility;
+.product-detail-title, .qv-title, .slide-title, .compare-title {
+  font-family: var(--font-name, 'Doren Perfume Serif', 'Doren Perfume', 'Doren', serif) !important; font-weight: 400; letter-spacing: 0.015em; text-rendering: optimizeLegibility;
+}
+.product-name, .product-card-title {
+  font-family: var(--font-sans) !important; font-weight: 700 !important; letter-spacing: -0.015em; text-rendering: optimizeLegibility;
 }
 .product-detail-title { line-height: 1.06; }
 .product-tagline-italic { line-height: 1.65; }
-.note-pill, .scent-notes-pills span, .price-discount-pill { font-family: var(--font-sans); letter-spacing: .025em; font-weight: 500; }
-.note-pill { border-radius: 999px; padding: .42rem .85rem; font-size: .8rem; }
+.note-pill, .scent-notes-pills span, .price-discount-pill { font-family: var(--font-sans); letter-spacing: .03em; font-weight: 600; }
+.note-pill { border-radius: 2px; padding: .38rem .78rem; font-size: .78rem; }
 .product-stock-status { display: inline-flex; width: fit-content; align-items: center; gap: .4rem; margin: .15rem 0 1rem; color: #23834d; font-size: .82rem; font-weight: 600; }
 .product-stock-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .product-stock-status.out-stock { color: #b13d2e; }
 .is-out-of-stock { opacity: .6; }
-.stock-state-badge, .carousel-stock-badge { position: absolute; z-index: 8; left: 12px; top: 12px; padding: .38rem .65rem; background: #f4ebe3; color: #8f3918; border: 1px solid rgba(232,107,50,.24); border-radius: 999px; font-size: .67rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.stock-state-badge, .carousel-stock-badge { position: absolute; z-index: 8; left: 12px; top: 12px; padding: .34rem .6rem; background: #f4ebe3; color: #8f3918; border: 1px solid rgba(232,107,50,.24); border-radius: 2px; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .carousel-slide, .slide-image-box { position: relative; }
 .cart-empty-state { min-height: 220px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; text-align: center; color: var(--text-muted); padding: 2rem 1rem; }
 .cart-empty-mark { font: 400 2rem/1 var(--font-serif); color: var(--text-main); letter-spacing: -.06em; }
-.cart-empty-state p { margin: .7rem 0 0; font: 400 1.25rem/1.3 var(--font-serif); color: var(--text-main); }
+.cart-empty-state p { margin: .7rem 0 0; font: 700 1.15rem/1.3 var(--font-sans); color: var(--text-main); }
 .cart-empty-state span { font-size: .82rem; }
 .cart-empty-state a { margin-top: .6rem; color: var(--brand-orange); text-decoration: none; font-size: .8rem; font-weight: 700; }
 
 /* Premium search, with aligned product data and stock-aware actions. */
 .search-modal-backdrop { padding: clamp(20px, 7vh, 72px) 14px 20px; background: rgba(12,12,12,.58); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-.search-modal-card { width: min(720px, 100%); max-width: 720px; max-height: min(84vh, 760px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(0,0,0,.06); border-radius: 18px; box-shadow: 0 24px 84px rgba(0,0,0,.24); }
+.search-modal-card { width: min(720px, 100%); max-width: 720px; max-height: min(84vh, 760px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(0,0,0,.06); border-radius: 6px; box-shadow: 0 24px 84px rgba(0,0,0,.24); }
 .search-modal-header { min-height: 68px; padding: 1rem 1.15rem; gap: .85rem; }
 .search-modal-header svg { width: 19px; height: 19px; }
 .search-modal-input { min-width: 0; height: 42px; padding: 0 .15rem; color: var(--text-main); font-size: .98rem; letter-spacing: -.01em; }
 .search-modal-input::placeholder { color: #8b8b8b; }
-.search-modal-close { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 50%; font-size: 1.35rem; color: #565656; transition: background .2s ease, color .2s ease; }
+.search-modal-close { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 3px; font-size: 1.35rem; color: #565656; transition: background .2s ease, color .2s ease; }
 .search-modal-close:hover { background: #f2eee9; color: var(--text-main); }
 .search-modal-results { padding: .3rem 1.15rem 1rem; max-height: calc(min(84vh, 760px) - 70px); overflow-y: auto; overscroll-behavior: contain; }
 .search-result-row { display: grid; grid-template-columns: 64px minmax(0,1fr) auto; gap: 1rem; align-items: center; padding: .9rem 0; border-bottom: 1px solid #ece8e4; }
 .search-result-row:last-child { border-bottom: 0; }
-.search-result-visual { width: 64px; height: 72px; display: grid; place-items: center; background: #f7f5f2; border-radius: 10px; overflow: hidden; }
-.search-result-visual img { width: 100%; height: 100%; padding: 7px; object-fit: contain; }
+.search-result-visual { width: 64px; height: 72px; display: grid; place-items: center; background: #F7F4EF; border-radius: 3px; overflow: hidden; }
+.search-result-visual img { width: 100%; height: 100%; padding: 6px; object-fit: contain; }
 .search-result-copy { min-width: 0; }
-.search-result-name { display: inline-block; color: var(--text-main); font: 400 1.18rem/1.25 var(--font-serif); text-decoration: none; }
+.search-result-name { display: inline-block; color: var(--text-main); font: 700 1.02rem/1.3 var(--font-sans); text-decoration: none; }
 .search-result-copy p { margin: .22rem 0 .45rem; color: var(--text-muted); font-size: .8rem; line-height: 1.45; }
-.search-stock { display: inline-flex; gap: .38rem; align-items: center; color: #26834c; font-size: .7rem; }
+.search-stock { display: inline-flex; gap: .38rem; align-items: center; color: #26834c; font-size: .72rem; }
 .search-stock i { display: block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .search-stock.out-stock { color: #ab442f; }
 .search-result-action { display: flex; flex-direction: column; align-items: flex-end; gap: .55rem; white-space: nowrap; }
 .search-result-action strong { font-size: .95rem; font-weight: 700; }
-.search-add-btn { min-width: 124px; min-height: 38px; padding: .55rem .9rem; border: 0; border-radius: 999px; background: #111; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; transition: background .2s ease, transform .2s ease; }
+.search-add-btn { min-width: 120px; min-height: 36px; padding: .5rem .9rem; border: 0; border-radius: 3px; background: #111; color: #fff; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; transition: background .2s ease, transform .2s ease; }
 .search-add-btn:hover:not(:disabled) { background: var(--brand-orange); transform: translateY(-1px); }
 .search-add-btn:disabled { background: #efebe7; color: #8c847e; }
 .search-empty-state { padding: 2.1rem 1rem; text-align: center; color: var(--text-muted); }
@@ -2597,15 +2670,15 @@ body.drawer-open { overflow:hidden; }
   }
 }
 
-/* Luxury Stepper Buttons (Qty - / +) */
+/* Architectural Stepper Controls (Qty - / +) */
 .qv-qty-stepper, .qty-controls {
   display: inline-flex !important;
   align-items: center !important;
-  border: 1px solid var(--border-color, #E5E5E5) !important;
-  border-radius: 9999px !important;
-  padding: 0.2rem 0.5rem !important;
+  border: 1px solid #DFD9D0 !important;
+  border-radius: 3px !important;
+  padding: 0 !important;
   background: #FFFFFF !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  box-shadow: none !important;
   user-select: none !important;
 }
 
@@ -2613,24 +2686,24 @@ body.drawer-open { overflow:hidden; }
   background: transparent !important;
   border: none !important;
   outline: none !important;
-  width: 28px !important;
-  height: 28px !important;
+  width: 30px !important;
+  height: 30px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important;
-  font-size: 1.1rem !important;
+  font-size: 1rem !important;
   font-weight: 500 !important;
   color: var(--text-main, #111111) !important;
-  border-radius: 50% !important;
-  transition: all 0.2s ease !important;
+  border-radius: 0 !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
   padding: 0 !important;
   margin: 0 !important;
   line-height: 1 !important;
 }
 
 .qv-qty-stepper button:hover, .qty-controls button:hover {
-  background: var(--bg-subtle, #F6F6F6) !important;
+  background: #F7F4EF !important;
   color: var(--brand-orange, #E86B32) !important;
 }
 
@@ -2682,10 +2755,15 @@ body.drawer-open { overflow:hidden; }
   margin: 0 !important;
 }
 
-/* All General Headings & Section Titles strictly match Logo Typography (Doren Perfume Serif) */
-h1, h2, h3, h4, h5, h6, .section-title, .acc-section-title, .cart-header h3, .page-hero .section-title, .footer-signup-title {
+/* Display Section Headings Only (Doren Serif); Product Card/UI Headings use DM Sans for crisp balance */
+h1, .section-title, .acc-section-title, .page-hero .section-title, .footer-signup-title {
   font-family: var(--font-serif, 'Doren Perfume Serif', 'Doren Perfume', 'Doren', Georgia, serif) !important;
   font-weight: 400 !important;
+}
+
+.cart-header h3, .cart-summary-heading, .product-card .product-name, .cart-item-details h4, .hero-bestseller-name, .cart-explore-title {
+  font-family: var(--font-sans) !important;
+  font-weight: 700 !important;
 }
 
 /* ==========================================================================
@@ -2718,22 +2796,25 @@ a.admin-brand-logo,
 
 .slide-title,
 h3.slide-title,
-.product-card-title,
-h3.product-card-title,
-.product-name,
-h3.product-name,
 .product-detail-title,
 h1.product-detail-title,
 .compare-title,
 h3.compare-title,
 .qv-title,
 h3.qv-title,
-.cart-item-details h4,
 .barcode-sticker-title,
-.cart-drawer-item-title,
-.cart-item-name,
 .perfume-title {
   font-family: 'Doren Perfume Serif', 'Doren Perfume', 'Doren', Georgia, serif !important;
+}
+
+.product-card-title,
+h3.product-card-title,
+.product-name,
+h3.product-name,
+.cart-drawer-item-title,
+.cart-item-name {
+  font-family: var(--font-sans) !important;
+  font-weight: 700 !important;
 }
 
 

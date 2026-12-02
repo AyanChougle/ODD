@@ -697,7 +697,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof initScrollSpy === "function") initScrollSpy();
   initCountdownTimer();
   updateCartUI();
-  if (typeof initScrollReveal === "function") initScrollReveal();
+  if (typeof initScrollReveals === "function") initScrollReveals();
+  if (typeof initEditorialMotion === "function") initEditorialMotion();
   syncInventoryFromApi();
   if (typeof syncStockStatusUI === "function") syncStockStatusUI();
 
@@ -1280,16 +1281,16 @@ function renderCartPage() {
               const isCover = pid === "hamper";
               return `
                 <article class="cart-explore-card">
-                  <div>
-                    <a href="${detailHref}" class="cart-explore-media" aria-label="View ${escapeHTML(p.name)}">
-                      <img src="assets/images/${imgFile}?v=13.0" alt="ODD ${escapeHTML(p.name)}" class="${isCover ? "is-cover" : ""}" loading="lazy">
-                    </a>
+                  <a href="${detailHref}" class="cart-explore-media" aria-label="View ${escapeHTML(p.name)}">
+                    <img src="assets/images/${imgFile}?v=13.0" alt="ODD ${escapeHTML(p.name)}" class="${isCover ? "is-cover" : ""}" loading="lazy">
+                  </a>
+                  <div class="cart-explore-body">
                     <a href="${detailHref}" class="cart-explore-title">${escapeHTML(p.name)}</a>
                     <div class="cart-explore-meta">${escapeHTML(p.notes || "")}</div>
-                  </div>
-                  <div class="cart-explore-footer">
-                    <span class="cart-explore-price">₹${price.toLocaleString("en-IN")}</span>
-                    <button type="button" class="cart-explore-add-btn" onclick="addToCart('${pid}')">+ Add</button>
+                    <div class="cart-explore-footer">
+                      <span class="cart-explore-price">₹${price.toLocaleString("en-IN")}</span>
+                      <button type="button" class="cart-explore-add-btn" onclick="addToCart('${pid}')">+ Add</button>
+                    </div>
                   </div>
                 </article>
               `;
@@ -1655,8 +1656,61 @@ function initScrollReveals() {
     { threshold: 0.1, rootMargin: "0px 0px -50px 0px" },
   );
   document
-    .querySelectorAll(".reveal-on-scroll")
-    .forEach((el) => observer.observe(el));
+    .querySelectorAll(".reveal-on-scroll, .product-card, .compare-card, .story-grid > *, .stat-col")
+    .forEach((el, idx) => {
+      el.classList.add("reveal-on-scroll");
+      el.style.setProperty("--reveal-delay", `${Math.min(idx % 4, 3) * 70}ms`);
+      observer.observe(el);
+    });
+}
+
+function initEditorialMotion() {
+  // Architectural header scroll-progress hairline
+  const header = document.getElementById("site-header");
+  if (header && !document.getElementById("odd-scroll-progress")) {
+    const line = document.createElement("div");
+    line.id = "odd-scroll-progress";
+    line.className = "odd-scroll-progress";
+    line.setAttribute("aria-hidden", "true");
+    header.appendChild(line);
+
+    let ticking = false;
+    const updateBar = () => {
+      ticking = false;
+      const doc = document.documentElement;
+      const scrollMax = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / scrollMax));
+      line.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateBar);
+        }
+      },
+      { passive: true },
+    );
+    updateBar();
+  }
+
+  // Interactive cursor specular sheen on architectural cards
+  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        const card = e.target.closest(".product-card, .cart-explore-card, .compare-card");
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+        const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+        card.style.setProperty("--mx", `${x.toFixed(1)}%`);
+        card.style.setProperty("--my", `${y.toFixed(1)}%`);
+      },
+      { passive: true },
+    );
+  }
 }
 
 function showToast(message) {
