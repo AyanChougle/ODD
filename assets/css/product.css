@@ -93,6 +93,13 @@
   }
 }
 
+.product-gallery-box.hamper-gallery-box {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  background: #f5ede2;
+}
+
 .product-gallery-box.hamper-gallery-box .product-gallery-slider {
   height: auto;
   aspect-ratio: 4 / 5;

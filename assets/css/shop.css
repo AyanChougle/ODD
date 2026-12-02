@@ -99,11 +99,13 @@
 .phantom-door { background: linear-gradient(180deg, #F9F4EE 0%, #FFFFFF 100%); }
 .lucid-door { background: linear-gradient(180deg, #EAF3EF 0%, #FFFFFF 100%); }
 .move-door { background: linear-gradient(180deg, #F5EEF0 0%, #FFFFFF 100%); }
-.hamper-door { background: #f3ece2; }
+.hamper-door { background: #f5ede2; }
 .hamper-door .door-img-primary {
+  width: 100%;
+  height: 100%;
   padding: 0;
   object-fit: cover;
-  object-position: center 52%;
+  object-position: center center;
 }
 .hamper-door .badge-tag {
   background: #1C1815;

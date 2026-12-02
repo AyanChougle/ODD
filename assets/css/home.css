@@ -353,7 +353,7 @@
 .hamper-slide-box .carousel-bottle-img {
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: center 52%;
+  object-position: center center;
   border-radius: 18px;
   border: 1px solid rgba(18, 18, 18, 0.08);
   box-shadow: 0 18px 36px rgba(18, 14, 10, 0.14);
@@ -1831,7 +1831,7 @@ html {
 
 .hamper-slide-box .carousel-bottle-img {
   object-fit: cover !important;
-  object-position: center 52% !important;
+  object-position: center center !important;
   aspect-ratio: 4 / 5 !important;
   border-radius: 18px !important;
   border: 1px solid rgba(18, 18, 18, 0.08) !important;
@@ -2102,7 +2102,7 @@ html {
   .hamper-slide-box .carousel-bottle-img {
     aspect-ratio: 4 / 5 !important;
     object-fit: cover !important;
-    object-position: center 52% !important;
+    object-position: center center !important;
     border-radius: 14px !important;
   }
   .carousel-slide.active .carousel-bottle-img {
@@ -2157,7 +2157,7 @@ html {
   .hamper-slide-box .carousel-bottle-img {
     aspect-ratio: 4 / 5 !important;
     object-fit: cover !important;
-    object-position: center 52% !important;
+    object-position: center center !important;
     border-radius: 14px !important;
   }
   .carousel-slide.active .carousel-bottle-img {
