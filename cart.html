@@ -14,8 +14,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Your Cart — ODD Perfume</title>
   <meta name="description" content="Review items in your shopping Cart. Free shipping across India.">
-  <link rel="stylesheet" href="assets/css/global.css?v=11.0">
-  <link rel="stylesheet" href="assets/css/policy.css?v=12.0">
+  <link rel="stylesheet" href="assets/css/global.css?v=12.0">
+  <link rel="stylesheet" href="assets/css/policy.css?v=13.0">
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -96,7 +96,7 @@
       </div>
     </section>
 
-    <section class="page-content-wrapper">
+    <section class="page-content-wrapper cart-page-shell">
       <nav class="checkout-flow-steps" aria-label="Order progress">
         <span class="flow-step is-active"><span class="flow-step-num">1</span> Your Cart</span>
         <span class="flow-step-divider">&rarr;</span>
@@ -104,41 +104,50 @@
         <span class="flow-step-divider">&rarr;</span>
         <span class="flow-step"><span class="flow-step-num">3</span> Confirmation</span>
       </nav>
-      <div id="cart-page-items"></div>
+      <div class="cart-layout-grid">
+        <div class="cart-items-col">
+          <div id="cart-page-items"></div>
+        </div>
 
-      <div id="cart-page-totals" style="margin-top:2rem; border-top:1px solid var(--border-color); padding-top:1.5rem;">
-        <div class="coupon-box" style="margin-bottom:0.85rem;">
-          <input type="text" id="cart-page-coupon-input" name="coupon_code" placeholder="Promo code (e.g. LAUNCH20)"
-            style="text-transform: uppercase;">
-          <button type="button" class="btn btn-sm btn-dark" onclick="applyCartCoupon('page')">Apply</button>
-        </div>
-        <div class="coupon-applied-tag" id="cart-page-coupon-tag" style="display: none;">
-          <span>Code <strong id="cart-page-applied-code-name">LAUNCH20</strong> applied</span>
-          <button type="button" onclick="removeCartCoupon()" class="remove-coupon"
-            aria-label="Remove coupon">&times;</button>
-        </div>
-        <div style="display:flex; justify-content:space-between; font-size:1rem; font-weight:600;">
-          <span>Subtotal:</span>
-          <span id="cart-page-subtotal">₹0</span>
-        </div>
-        <div id="cart-page-discount-row" hidden
-          style="display:flex; justify-content:space-between; margin-top:.5rem; color:var(--brand-orange);">
-          <span>Discount:</span><span id="cart-page-discount">−₹0</span>
-        </div>
-        <div id="cart-page-shipping-row" style="display:flex; justify-content:space-between; margin-top:.5rem;">
-          <span>Shipping:</span><span id="cart-page-shipping" style="font-weight:600;">₹50</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; font-size:1.2rem; font-weight:700; margin-top:.85rem;">
-          <span>Total:</span><span id="cart-page-total">₹0</span>
-        </div>
-        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">Taxes included. Live shipping
-          calculated above &amp; at checkout.</p>
+        <aside id="cart-page-totals" class="cart-summary-card" aria-label="Order summary">
+          <h2 class="cart-summary-heading">Order Summary</h2>
+          <div class="coupon-box cart-coupon-row">
+            <input type="text" id="cart-page-coupon-input" name="coupon_code" placeholder="Promo code (e.g. LAUNCH20)"
+              autocomplete="off">
+            <button type="button" class="btn btn-sm btn-dark" onclick="applyCartCoupon('page')">Apply</button>
+          </div>
+          <div class="coupon-applied-tag" id="cart-page-coupon-tag" style="display: none;">
+            <span>Code <strong id="cart-page-applied-code-name">LAUNCH20</strong> applied</span>
+            <button type="button" onclick="removeCartCoupon()" class="remove-coupon"
+              aria-label="Remove coupon">&times;</button>
+          </div>
+          <div class="cart-summary-rows">
+            <div class="cart-summary-row">
+              <span>Subtotal</span>
+              <strong id="cart-page-subtotal">₹0</strong>
+            </div>
+            <div id="cart-page-discount-row" class="cart-summary-row is-discount" hidden style="display:none;">
+              <span>Promo Discount</span>
+              <strong id="cart-page-discount">−₹0</strong>
+            </div>
+            <div id="cart-page-shipping-row" class="cart-summary-row">
+              <span>Shipping</span>
+              <strong id="cart-page-shipping">₹50</strong>
+            </div>
+            <div class="cart-summary-divider"></div>
+            <div class="cart-summary-row is-total">
+              <span>Estimated Total</span>
+              <strong id="cart-page-total">₹0</strong>
+            </div>
+          </div>
+          <p class="cart-summary-note">Taxes included. Shipping &amp; promo savings are finalized at checkout.</p>
 
-        <div class="cart-page-actions" style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
-          <a id="cart-page-checkout" href="checkout.html" class="btn btn-primary btn-lg full-width">Proceed to
-            Checkout</a>
-          <a href="shop.html" class="btn btn-outline btn-lg full-width">Explore More Products</a>
-        </div>
+          <div class="cart-page-actions">
+            <a id="cart-page-checkout" href="checkout.html" class="btn btn-primary btn-lg full-width">Proceed to
+              Checkout</a>
+            <a href="shop.html" class="btn btn-outline btn-lg full-width">Explore More Products</a>
+          </div>
+        </aside>
       </div>
       <div id="cart-explore-more" class="cart-explore-more-section"></div>
     </section>
@@ -331,7 +340,7 @@
     </div>
   </div>
 
-  <script src="assets/js/global.js?v=19.0"></script>
+  <script src="assets/js/global.js?v=20.0"></script>
 
   <!-- Global Mobile Navigation Drawer -->
   <div class="mobile-nav-drawer" id="mobile-nav">

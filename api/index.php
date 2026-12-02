@@ -493,6 +493,11 @@ function formatIsoIST(?string $rawDate): string {
     return date('c', strtotime($str));
 }
 
+function formatOptionalIsoIST(?string $rawDate): ?string {
+    if (!$rawDate || trim($rawDate) === '') return null;
+    return formatIsoIST($rawDate);
+}
+
 function getCustomerSession(): ?array {
     $sessionId = $_COOKIE['odd_customer_session'] ?? null;
     if (!$sessionId) return null;
@@ -1299,6 +1304,12 @@ try {
                 $o['date'] = formatIsoIST((string)$o['date']);
                 $o['createdAt'] = $o['date'];
             }
+            $o['dispatched_at'] = formatOptionalIsoIST($o['dispatched_at'] ?? null);
+            $o['dispatchedAt'] = $o['dispatched_at'];
+            $o['delivered_at'] = formatOptionalIsoIST($o['delivered_at'] ?? null);
+            $o['deliveredAt'] = $o['delivered_at'];
+            $o['cancelled_at'] = formatOptionalIsoIST($o['cancelled_at'] ?? null);
+            $o['cancelledAt'] = $o['cancelled_at'];
             if (!empty($o['delivered_at'])) {
                 $o['estimatedDelivery'] = $o['delivered_at'];
             } elseif (!empty($o['dispatched_at'])) {
@@ -1347,7 +1358,14 @@ try {
 
         $updated = $pdo->prepare('SELECT * FROM orders WHERE id = ?');
         $updated->execute([$orderId]);
-        sendJson(200, ['success' => true, 'order' => $updated->fetch()]);
+        $updatedOrder = $updated->fetch();
+        if ($updatedOrder) {
+            $updatedOrder['created_at'] = formatOptionalIsoIST($updatedOrder['created_at'] ?? null);
+            $updatedOrder['dispatched_at'] = formatOptionalIsoIST($updatedOrder['dispatched_at'] ?? null);
+            $updatedOrder['delivered_at'] = formatOptionalIsoIST($updatedOrder['delivered_at'] ?? null);
+            $updatedOrder['cancelled_at'] = formatOptionalIsoIST($updatedOrder['cancelled_at'] ?? null);
+        }
+        sendJson(200, ['success' => true, 'order' => $updatedOrder]);
     }
 
     if ($route === 'orders/track' && $method === 'GET') {
@@ -1376,17 +1394,21 @@ try {
         $iStmt = $pdo->prepare('SELECT sku, name, price, quantity as qty, line_total FROM order_items WHERE order_id = ?');
         $iStmt->execute([$order['id']]);
 
-        $dispatchedAt = $order['dispatched_at'] ?: (($order['status'] === 'Dispatched' || !empty($order['tracking_number'])) ? ($order['updated_at'] ?: $order['created_at']) : null);
-        $deliveredAt = $order['delivered_at'] ?: ($order['status'] === 'Delivered' ? ($order['updated_at'] ?: $order['created_at']) : null);
-        $cancelledAt = $order['cancelled_at'] ?: ($order['status'] === 'Cancelled' ? ($order['updated_at'] ?: $order['created_at']) : null);
+        $rawDispatched = $order['dispatched_at'] ?: (($order['status'] === 'Dispatched' || !empty($order['tracking_number'])) ? ($order['updated_at'] ?: $order['created_at']) : null);
+        $rawDelivered = $order['delivered_at'] ?: ($order['status'] === 'Delivered' ? ($order['updated_at'] ?: $order['created_at']) : null);
+        $rawCancelled = $order['cancelled_at'] ?: ($order['status'] === 'Cancelled' ? ($order['updated_at'] ?: $order['created_at']) : null);
+
+        $dispatchedAt = formatOptionalIsoIST($rawDispatched);
+        $deliveredAt = formatOptionalIsoIST($rawDelivered);
+        $cancelledAt = formatOptionalIsoIST($rawCancelled);
 
         $estimatedDelivery = null;
         if (!empty($deliveredAt)) {
             $estimatedDelivery = $deliveredAt;
         } elseif (!empty($dispatchedAt)) {
-            $estimatedDelivery = date('Y-m-d H:i:s', strtotime($dispatchedAt) + (4 * 86400));
+            $estimatedDelivery = date('c', strtotime($dispatchedAt) + (4 * 86400));
         } elseif (!empty($order['created_at'])) {
-            $estimatedDelivery = date('Y-m-d H:i:s', strtotime($order['created_at']) + (5 * 86400));
+            $estimatedDelivery = date('c', strtotime(formatIsoIST($order['created_at'])) + (5 * 86400));
         }
 
         sendJson(200, [
@@ -1533,6 +1555,12 @@ try {
                 $o['createdAt'] = $o['date'];
                 $o['created_at'] = $o['date'];
             }
+            $o['dispatched_at'] = formatOptionalIsoIST($o['dispatched_at'] ?? null);
+            $o['dispatchedAt'] = $o['dispatched_at'];
+            $o['delivered_at'] = formatOptionalIsoIST($o['delivered_at'] ?? null);
+            $o['deliveredAt'] = $o['delivered_at'];
+            $o['cancelled_at'] = formatOptionalIsoIST($o['cancelled_at'] ?? null);
+            $o['cancelledAt'] = $o['cancelled_at'];
         }
 
         sendJson(200, ['orders' => $orders]);

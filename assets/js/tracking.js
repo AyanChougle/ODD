@@ -28,8 +28,10 @@ function parseDateIST(value) {
   if (!value) return null;
   if (value instanceof Date) return value;
   let str = String(value).trim();
+  // Bare MySQL DATETIME strings on Hostinger are already stored in IST (+05:30);
+  // SQLite/API responses with 'Z' or explicit offsets parse natively without shifting.
   if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(str)) {
-    str = str.replace(' ', 'T') + 'Z';
+    str = str.replace(' ', 'T') + '+05:30';
   }
   const d = new Date(str);
   return Number.isNaN(d.getTime()) ? null : d;

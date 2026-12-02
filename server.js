@@ -1749,6 +1749,18 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      function formatSqliteUtcIso(raw) {
+        if (!raw) return null;
+        const str = String(raw).trim();
+        if (!str) return null;
+        if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(str)) {
+          const d = new Date(str.replace(' ', 'T') + 'Z');
+          return Number.isNaN(d.getTime()) ? str : d.toISOString();
+        }
+        const d = new Date(str);
+        return Number.isNaN(d.getTime()) ? str : d.toISOString();
+      }
+
       if (pathname === '/api/orders' && method === 'GET') {
         const session = requireStaffAuth(req, res, 'orders');
         if (!session) return;
@@ -1771,6 +1783,16 @@ const server = http.createServer(async (req, res) => {
         const getItems = db.prepare('SELECT product_id as id, sku, name, price, quantity as qty, line_total FROM order_items WHERE order_id = ?');
         for (const order of orders) {
           order.items = getItems.all(order.id);
+          if (order.date) {
+            order.date = formatSqliteUtcIso(order.date);
+            order.createdAt = order.date;
+          }
+          order.dispatched_at = formatSqliteUtcIso(order.dispatched_at);
+          order.dispatchedAt = order.dispatched_at;
+          order.delivered_at = formatSqliteUtcIso(order.delivered_at);
+          order.deliveredAt = order.delivered_at;
+          order.cancelled_at = formatSqliteUtcIso(order.cancelled_at);
+          order.cancelledAt = order.cancelled_at;
           if (order.delivered_at) {
             order.estimatedDelivery = order.delivered_at;
           } else if (order.dispatched_at) {
@@ -1831,6 +1853,12 @@ const server = http.createServer(async (req, res) => {
         }
 
         const updatedOrder = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+        if (updatedOrder) {
+          updatedOrder.created_at = formatSqliteUtcIso(updatedOrder.created_at);
+          updatedOrder.dispatched_at = formatSqliteUtcIso(updatedOrder.dispatched_at);
+          updatedOrder.delivered_at = formatSqliteUtcIso(updatedOrder.delivered_at);
+          updatedOrder.cancelled_at = formatSqliteUtcIso(updatedOrder.cancelled_at);
+        }
         return sendJson(res, 200, { success: true, order: updatedOrder });
       }
 
@@ -1855,6 +1883,12 @@ const server = http.createServer(async (req, res) => {
         }
 
         const items = db.prepare('SELECT sku, name, price, quantity as qty, line_total FROM order_items WHERE order_id = ?').all(order.id);
+
+        const createdAtIso = formatSqliteUtcIso(order.created_at);
+        const dispatchedAtIso = formatSqliteUtcIso(order.dispatched_at);
+        const deliveredAtIso = formatSqliteUtcIso(order.delivered_at);
+        const cancelledAtIso = formatSqliteUtcIso(order.cancelled_at);
+        const estDelIso = deliveredAtIso || (dispatchedAtIso ? new Date(new Date(dispatchedAtIso).getTime() + 4 * 86400000).toISOString() : new Date(new Date(createdAtIso || Date.now()).getTime() + 5 * 86400000).toISOString());
 
         return sendJson(res, 200, {
           id: order.id,
@@ -1885,17 +1919,17 @@ const server = http.createServer(async (req, res) => {
           tracking_url: order.tracking_url || null,
           labelUrl: order.label_url || null,
           label_url: order.label_url || null,
-          date: order.created_at,
-          createdAt: order.created_at,
-          created_at: order.created_at,
-          dispatchedAt: order.dispatched_at || null,
-          dispatched_at: order.dispatched_at || null,
-          deliveredAt: order.delivered_at || null,
-          delivered_at: order.delivered_at || null,
-          cancelledAt: order.cancelled_at || null,
-          cancelled_at: order.cancelled_at || null,
-          estimatedDelivery: order.delivered_at || (order.dispatched_at ? new Date(new Date(order.dispatched_at).getTime() + 4 * 86400000).toISOString() : new Date(new Date(order.created_at || Date.now()).getTime() + 5 * 86400000).toISOString()),
-          estimated_delivery: order.delivered_at || (order.dispatched_at ? new Date(new Date(order.dispatched_at).getTime() + 4 * 86400000).toISOString() : new Date(new Date(order.created_at || Date.now()).getTime() + 5 * 86400000).toISOString()),
+          date: createdAtIso,
+          createdAt: createdAtIso,
+          created_at: createdAtIso,
+          dispatchedAt: dispatchedAtIso,
+          dispatched_at: dispatchedAtIso,
+          deliveredAt: deliveredAtIso,
+          delivered_at: deliveredAtIso,
+          cancelledAt: cancelledAtIso,
+          cancelled_at: cancelledAtIso,
+          estimatedDelivery: estDelIso,
+          estimated_delivery: estDelIso,
           items: items
         });
       }
@@ -1984,19 +2018,16 @@ const server = http.createServer(async (req, res) => {
         for (const o of orders) {
           o.items = getItems.all(o.id);
           if (o.created_at) {
-            const raw = String(o.created_at).trim();
-            if (raw === '2026-11-21 05:02:00' || raw === '2026-11-21 06:42:00' || /^2026-11-21 0[0-8]:\d{2}:\d{2}$/.test(raw)) {
-              o.date = new Date(raw.replace(' ', 'T') + 'Z').toISOString();
-            } else if (!raw.includes('Z') && !/[+-]\d{2}:?\d{2}$/.test(raw)) {
-              o.date = new Date(raw.replace(' ', 'T') + '+05:30').toISOString();
-            } else {
-              o.date = new Date(raw).toISOString();
-            }
+            o.date = formatSqliteUtcIso(o.created_at);
             o.createdAt = o.date;
+            o.created_at = o.date;
           }
-        }
-        for (const order of orders) {
-          order.items = getItems.all(order.id);
+          o.dispatched_at = formatSqliteUtcIso(o.dispatched_at);
+          o.dispatchedAt = o.dispatched_at;
+          o.delivered_at = formatSqliteUtcIso(o.delivered_at);
+          o.deliveredAt = o.delivered_at;
+          o.cancelled_at = formatSqliteUtcIso(o.cancelled_at);
+          o.cancelledAt = o.cancelled_at;
         }
 
         return sendJson(res, 200, { orders });

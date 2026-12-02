@@ -290,12 +290,13 @@ function renderCheckoutSummary() {
     if (isOutOfStock) hasUnavailable = true;
 
     const detailHref = item.id === 'first-move' ? 'products-odd-first-move.html' : `products-odd-${item.id}.html`;
-    const imgFile = prod?.bottleImage || prod?.carouselImage || 'Final-Logo-768x768.png';
+    const imgFile = prod?.carouselImage || prod?.bottleImage || 'Final-Logo-768x768.png';
+    const isCoverThumb = item.id === 'hamper';
 
     html += `
       <div class="checkout-summary-item" style="${isOutOfStock ? 'opacity:0.65;' : ''}">
         <a href="${detailHref}" aria-label="View ${checkoutEscape(name)}">
-          <img src="assets/images/${checkoutEscape(imgFile)}?v=13.0" alt="ODD ${checkoutEscape(name)}" width="64" height="72" loading="lazy">
+          <img src="assets/images/${checkoutEscape(imgFile)}?v=13.0" alt="ODD ${checkoutEscape(name)}" class="${isCoverThumb ? 'is-cover' : ''}" width="64" height="72" loading="lazy">
         </a>
         <div class="checkout-summary-copy">
           <a href="${detailHref}">${checkoutEscape(name)}</a>
@@ -435,6 +436,10 @@ async function applyCheckoutCoupon() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code, subtotal, email: customerEmail })
     });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error('API unavailable in static preview');
+    }
     const data = await res.json();
     if (res.ok && data.valid) {
       const normalized = String(data.code || code).trim().toUpperCase();
@@ -467,20 +472,36 @@ async function applyCheckoutCoupon() {
       return;
     }
   } catch (err) {
-    // Local storage fallback for offline mode
+    // Local storage / seeded fallback for offline or static preview mode
     let foundCoupon = null;
     try {
-      const adminCoupons = JSON.parse(localStorage.getItem('odd_admin_coupons') || localStorage.getItem('odd_coupons') || '[]');
-      foundCoupon = adminCoupons.find(c => String(c.code).toUpperCase() === code && c.active !== false) || null;
+      const safeParse = (k) => {
+        try {
+          const v = JSON.parse(localStorage.getItem(k) || 'null');
+          return Array.isArray(v) ? v : [];
+        } catch { return []; }
+      };
+      const localPool = [
+        ...safeParse('odd_admin_coupons'),
+        ...safeParse('odd_coupons'),
+        ...(typeof ACTIVE_COUPONS !== 'undefined' && Array.isArray(ACTIVE_COUPONS) ? ACTIVE_COUPONS : []),
+        { code: 'LAUNCH20', discount: 20, maxDiscount: 500, minSpend: 0, active: true }
+      ];
+      foundCoupon = localPool.find(c => String(c?.code || '').trim().toUpperCase() === code && c?.active !== false) || null;
     } catch (e) {}
 
-    const discount = foundCoupon ? Number(foundCoupon.discount || foundCoupon.discount_percent || 0) : 0;
+    const discount = foundCoupon ? Number(foundCoupon.discount || foundCoupon.discountPercent || foundCoupon.discount_percent || 0) : 0;
+    const minSpend = Number(foundCoupon?.minSpend ?? foundCoupon?.min_spend ?? 0);
+    if (foundCoupon && minSpend > 0 && subtotal < minSpend) {
+      if (typeof showToast === 'function') showToast(`Minimum order of ₹${minSpend.toLocaleString('en-IN')} required for ${code}.`);
+      return;
+    }
     if (discount > 0) {
       const couponPayload = {
         code,
         discount,
         maxDiscount: Number(foundCoupon?.maxDiscount ?? foundCoupon?.max_discount ?? 0),
-        minSpend: Number(foundCoupon?.minSpend ?? foundCoupon?.min_spend ?? 0)
+        minSpend
       };
       if (typeof saveAppliedCouponState === 'function') {
         saveAppliedCouponState(couponPayload);
@@ -1029,6 +1050,17 @@ async function completeOrderPlacement(orderId, firstName, lastName, phone, email
 document.addEventListener('DOMContentLoaded', () => {
   initCustomerCheckoutSession();
   renderCheckoutSummary();
+
+  const chkCouponInput = document.getElementById('chk-coupon-input');
+  if (chkCouponInput && !chkCouponInput.dataset.enterBound) {
+    chkCouponInput.dataset.enterBound = 'true';
+    chkCouponInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyCheckoutCoupon();
+      }
+    });
+  }
 
   // Meta Pixel + CAPI InitiateCheckout event on checkout page load
   try {

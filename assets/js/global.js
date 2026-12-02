@@ -700,6 +700,23 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof initScrollReveal === "function") initScrollReveal();
   syncInventoryFromApi();
   if (typeof syncStockStatusUI === "function") syncStockStatusUI();
+
+  [
+    ["cart-page-coupon-input", "page"],
+    ["cart-coupon-input", "drawer"],
+    ["coupon-input-drawer", "drawer"],
+  ].forEach(([id, src]) => {
+    const el = document.getElementById(id);
+    if (el && !el.dataset.enterBound) {
+      el.dataset.enterBound = "true";
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyCartCoupon(src);
+        }
+      });
+    }
+  });
 });
 
 function initCountdownTimer() {
@@ -929,9 +946,20 @@ function saveCart() {
 }
 
 function updateCartUI() {
-  renderCartPage();
   const countBadge = document.getElementById("cart-count");
   const drawerCount = document.getElementById("cart-drawer-count");
+  const totalItems = Array.isArray(cartState)
+    ? cartState.reduce((sum, i) => sum + (Number(i.qty) || 0), 0)
+    : 0;
+  if (countBadge) countBadge.innerText = totalItems;
+  if (drawerCount) drawerCount.innerText = totalItems;
+
+  try {
+    renderCartPage();
+  } catch (err) {
+    console.error("Failed to render cart page:", err);
+  }
+
   const cartItemsList =
     document.getElementById("cart-items") ||
     document.getElementById("cart-items-list");
@@ -951,10 +979,6 @@ function updateCartUI() {
       cartItemsList.appendChild(emptyState);
     }
   }
-
-  const totalItems = cartState.reduce((sum, i) => sum + i.qty, 0);
-  if (countBadge) countBadge.innerText = totalItems;
-  if (drawerCount) drawerCount.innerText = totalItems;
 
   if (!cartItemsList) return;
 
@@ -1000,10 +1024,11 @@ function updateCartUI() {
     const itemTotal = price * item.qty;
     subtotal += itemTotal;
 
+    const drawerThumb = prod.carouselImage || prod.bottleImage || "Final-Logo-768x768.png";
     itemsHtml += `
       <div class="cart-item-single${unavailable ? " cart-item-unavailable" : ""}">
         <div class="cart-item-img">
-          <img src="assets/images/${prod.bottleImage || "Final-Logo-768x768.png"}?v=13.0" alt="${prod.name} perfume bottle" width="60" height="60" loading="lazy">
+          <img src="assets/images/${drawerThumb}?v=13.0" alt="${escapeHTML(prod.name)} perfume bottle" class="${item.id === "hamper" ? "is-cover" : ""}" width="60" height="60" loading="lazy">
         </div>
         <div class="cart-item-details">
           <h4>${prod.name}</h4>
@@ -1099,6 +1124,23 @@ function updateCartUI() {
 function renderCartPage() {
   const container = document.getElementById("cart-page-items");
   if (!container) return;
+  if (!container.dataset.cartActionsBound) {
+    container.dataset.cartActionsBound = "true";
+    container.addEventListener("click", (event) => {
+      const qtyButton = event.target.closest("[data-cart-page-qty]");
+      const removeButton = event.target.closest("[data-cart-page-remove]");
+      if (qtyButton) {
+        event.preventDefault();
+        updateCartQty(
+          qtyButton.dataset.productId,
+          Number(qtyButton.dataset.cartPageQty),
+        );
+      } else if (removeButton) {
+        event.preventDefault();
+        removeFromCart(removeButton.dataset.cartPageRemove);
+      }
+    });
+  }
   const subtotalEl = document.getElementById("cart-page-subtotal");
   const discountRow = document.getElementById("cart-page-discount-row");
   const discountEl = document.getElementById("cart-page-discount");
@@ -1155,10 +1197,19 @@ function renderCartPage() {
         subtotal += lineTotal;
         const out = stock <= 0 || qty > stock;
         if (out) unavailable = true;
+        const detailHref =
+          item.id === "first-move"
+            ? "products-odd-first-move.html"
+            : `products-odd-${item.id}.html`;
+        const thumbFile =
+          product.carouselImage ||
+          product.bottleImage ||
+          "Final-Logo-768x768.png";
+        const isCoverThumb = item.id === "hamper";
         return `<article class="cart-page-line${out ? " is-unavailable" : ""}">
-        <div class="cart-page-product-image"><img src="assets/images/${product.bottleImage}?v=13.0" alt="ODD ${product.name}" width="80" height="80" style="aspect-ratio: 1 / 1;" loading="lazy"></div>
-        <div class="cart-page-product-copy"><a href="${item.id === "first-move" ? "products-odd-first-move.html" : `products-odd-${item.id}.html`}">${product.name}</a><span>${item.id === "hamper" ? "3 × 100 ml" : "100 ml"} · ₹${price.toLocaleString("en-IN")} each</span>
-          <div class="cart-page-qty"><button type="button" data-cart-page-qty="-1" data-product-id="${item.id}" aria-label="Remove one ${product.name}">−</button><span>Qty ${qty}</span><button type="button" data-cart-page-qty="1" data-product-id="${item.id}" aria-label="Add one ${product.name}" ${out || qty >= stock ? "disabled" : ""}>+</button><button type="button" class="cart-page-remove" data-cart-page-remove="${item.id}">Remove</button></div>
+        <a href="${detailHref}" class="cart-page-product-image" aria-label="View ${escapeHTML(product.name)}"><img src="assets/images/${thumbFile}?v=13.0" alt="ODD ${escapeHTML(product.name)}" class="${isCoverThumb ? "is-cover" : ""}" width="96" height="112" loading="lazy"></a>
+        <div class="cart-page-product-copy"><a href="${detailHref}">${escapeHTML(product.name)}</a><span>${item.id === "hamper" ? "3 × 100 ml Gift Set" : "100 ml Eau de Parfum"} &middot; ₹${price.toLocaleString("en-IN")} each</span>
+          <div class="cart-page-qty"><button type="button" data-cart-page-qty="-1" data-product-id="${item.id}" aria-label="Remove one ${escapeHTML(product.name)}">&minus;</button><span aria-live="polite">Qty ${qty}</span><button type="button" data-cart-page-qty="1" data-product-id="${item.id}" aria-label="Add one ${escapeHTML(product.name)}" ${out || qty >= stock ? "disabled" : ""}>+</button><button type="button" class="cart-page-remove" data-cart-page-remove="${item.id}">Remove</button></div>
           ${out ? `<small class="cart-page-stock-warning">${stock <= 0 ? "Currently out of stock. Remove this item to continue." : "Maximum available quantity selected."}</small>` : ""}</div>
         <strong class="cart-page-line-total">₹${lineTotal.toLocaleString("en-IN")}</strong>
       </article>`;
@@ -1230,11 +1281,11 @@ function renderCartPage() {
               return `
                 <article class="cart-explore-card">
                   <div>
-                    <a href="${detailHref}" class="cart-explore-media" aria-label="View ${escapeHtml(p.name)}">
-                      <img src="assets/images/${imgFile}?v=13.0" alt="ODD ${escapeHtml(p.name)}" class="${isCover ? "is-cover" : ""}" loading="lazy">
+                    <a href="${detailHref}" class="cart-explore-media" aria-label="View ${escapeHTML(p.name)}">
+                      <img src="assets/images/${imgFile}?v=13.0" alt="ODD ${escapeHTML(p.name)}" class="${isCover ? "is-cover" : ""}" loading="lazy">
                     </a>
-                    <a href="${detailHref}" class="cart-explore-title">${escapeHtml(p.name)}</a>
-                    <div class="cart-explore-meta">${escapeHtml(p.notes || "")}</div>
+                    <a href="${detailHref}" class="cart-explore-title">${escapeHTML(p.name)}</a>
+                    <div class="cart-explore-meta">${escapeHTML(p.notes || "")}</div>
                   </div>
                   <div class="cart-explore-footer">
                     <span class="cart-explore-price">₹${price.toLocaleString("en-IN")}</span>
@@ -1249,24 +1300,6 @@ function renderCartPage() {
     } else {
       exploreEl.style.display = "none";
     }
-  }
-  if (!container.dataset.cartActionsBound) {
-    container.dataset.cartActionsBound = "true";
-    container.addEventListener("click", (event) => {
-      const qtyButton = event.target.closest("[data-cart-page-qty]");
-      const removeButton = event.target.closest("[data-cart-page-remove]");
-      if (qtyButton) {
-        event.preventDefault();
-        updateCartQty(
-          qtyButton.dataset.productId,
-          Number(qtyButton.dataset.cartPageQty),
-        );
-      }
-      if (removeButton) {
-        event.preventDefault();
-        removeFromCart(removeButton.dataset.cartPageRemove);
-      }
-    });
   }
   if (checkoutLink && !checkoutLink.dataset.guardBound) {
     checkoutLink.dataset.guardBound = "true";
@@ -1314,6 +1347,10 @@ async function applyCartCoupon(source) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code, subtotal, email: customerEmail }),
     });
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      throw new Error("API unavailable in static preview");
+    }
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.valid) {
       const normalized = normalizeCouponCode(data.code || code);
@@ -1345,17 +1382,39 @@ async function applyCartCoupon(source) {
       return;
     }
   } catch (e) {
-    // Fallback to cached active coupons if network is temporarily unreachable
+    // Fallback to cached/seeded active coupons when backend is unreachable or previewing via static Live Server
     try {
-      const localCoupons =
-        readStorageJSON("odd_admin_coupons", null) ||
-        readStorageJSON("odd_coupons", null) ||
-        ACTIVE_COUPONS;
-      const found = Array.isArray(localCoupons)
-        ? localCoupons.find(
-            (c) => normalizeCouponCode(c.code) === code && c.active !== false,
-          )
-        : null;
+      const localCoupons = [
+        ...(Array.isArray(readStorageJSON("odd_admin_coupons", null))
+          ? readStorageJSON("odd_admin_coupons", [])
+          : []),
+        ...(Array.isArray(readStorageJSON("odd_coupons", null))
+          ? readStorageJSON("odd_coupons", [])
+          : []),
+        ...(Array.isArray(ACTIVE_COUPONS) ? ACTIVE_COUPONS : []),
+        {
+          code: "LAUNCH20",
+          discount: 20,
+          maxDiscount: 500,
+          minSpend: 0,
+          active: true,
+        },
+      ];
+      const bannerCode = normalizeCouponCode(
+        document.getElementById("banner-code")?.textContent,
+      );
+      if (bannerCode && !localCoupons.some((c) => normalizeCouponCode(c?.code) === bannerCode)) {
+        localCoupons.push({
+          code: bannerCode,
+          discount: 20,
+          maxDiscount: 500,
+          minSpend: 0,
+          active: true,
+        });
+      }
+      const found = localCoupons.find(
+        (c) => normalizeCouponCode(c?.code) === code && c?.active !== false,
+      );
       if (found) {
         const minSpend = Number(found.minSpend ?? found.min_spend ?? 0);
         if (minSpend > 0 && subtotal < minSpend) {
@@ -1367,10 +1426,19 @@ async function applyCartCoupon(source) {
         saveAppliedCouponState(found);
         saveCart();
         input.value = "";
+        if (drawerInput && drawerInput !== input) drawerInput.value = "";
+        if (pageInput && pageInput !== input) pageInput.value = "";
         updateCartUI();
         if (typeof renderCheckoutSummary === "function")
           renderCheckoutSummary();
-        showToast(`Code ${found.code} applied!`);
+        const pct = Number(
+          found.discount ?? found.discountPercent ?? found.discount_percent ?? 0,
+        );
+        showToast(
+          pct > 0
+            ? `Code ${normalizeCouponCode(found.code)} applied: ${pct}% discount!`
+            : `Code ${normalizeCouponCode(found.code)} applied!`,
+        );
         return;
       }
     } catch (err) {}
@@ -1572,6 +1640,7 @@ function escapeHTML(value) {
       ],
   );
 }
+const escapeHtml = escapeHTML;
 
 function initScrollReveals() {
   const observer = new IntersectionObserver(
@@ -2450,7 +2519,7 @@ function updateLightboxView() {
     document.querySelector(".product-detail-title")?.textContent?.trim() ||
     "ODD Perfume";
   if (captionEl) {
-    captionEl.innerHTML = `<strong>${escapeHtml(prodTitle)}</strong> &mdash; <span style="font-size:0.9rem; color:rgba(255,255,255,0.75);">${escapeHtml(item.title)}</span>`;
+    captionEl.innerHTML = `<strong>${escapeHTML(prodTitle)}</strong> &mdash; <span style="font-size:0.9rem; color:rgba(255,255,255,0.75);">${escapeHTML(item.title)}</span>`;
   }
   const navEl = modal.querySelector(".product-lightbox-nav");
   if (navEl) {
