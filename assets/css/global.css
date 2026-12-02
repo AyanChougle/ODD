@@ -555,15 +555,15 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 640px) {
   .launch-banner {
-    padding: 0.38rem 0.5rem;
+    padding: 0.5rem 0.85rem;
   }
   .banner-container {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 0.45rem;
-    padding: 0 0.25rem;
+    gap: 0.55rem;
+    padding: 0;
     flex-wrap: nowrap;
   }
   .status-bullet {
@@ -573,25 +573,44 @@ h1, h2, h3, h4, h5, h6 {
     display: none;
   }
   .banner-text {
-    font-size: 0.67rem;
-    line-height: 1.25;
+    font-size: 0.68rem;
+    line-height: 1.45;
     text-align: left;
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: normal;
+  }
+  .coupon-tag {
+    display: inline-block;
+    vertical-align: baseline;
+    padding: 0.1rem 0.42rem;
+    font-size: 0.64rem;
+    margin-left: 0.1rem;
+    white-space: nowrap;
   }
   .banner-btn {
     flex: 0 0 auto;
-    padding: 0.25rem 0.55rem;
+    min-height: 28px;
+    padding: 0.28rem 0.7rem;
     font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .banner-close {
     flex: 0 0 auto;
-    font-size: 1.05rem;
-    padding: 0 0.15rem;
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: #999999;
+    padding: 0;
   }
 }
 
@@ -669,14 +688,16 @@ h1, h2, h3, h4, h5, h6 {
 
 .brand-logo-cr7 {
     font-family: var(--font-brand, 'Doren Perfume Serif', 'Doren Perfume', serif);
-    font-size: 2.8rem;
+    font-size: 2.65rem;
     font-weight: 700;
     line-height: 1;
     color: var(--text-main);
     text-decoration: none;
     letter-spacing: -0.03em;
-    display: inline-block;
-    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0;
 }
 
 .brand-logo-cr7 .logo-dot {
@@ -1829,7 +1850,9 @@ h1, h2, h3, h4, h5, h6 {
     }
 
     .header-top-bar {
-        padding: 0.65rem clamp(0.75rem, 3vw, 1.25rem);
+        position: relative;
+        min-height: 56px;
+        padding: 0.55rem 1rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1841,30 +1864,49 @@ h1, h2, h3, h4, h5, h6 {
         display: flex;
         align-items: center;
         gap: 0.5rem;
+        z-index: 2;
     }
 
     .mobile-menu-toggle {
-        display: flex;
-        padding: 6px;
-        margin-left: -4px;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        gap: 4.5px;
+        padding: 0;
+        margin: 0;
         cursor: pointer;
     }
 
     .mobile-menu-toggle span {
-        width: 22px;
-        height: 2px;
+        width: 20px;
+        height: 1.75px;
+        border-radius: 2px;
         background-color: var(--text-main);
     }
 
     .top-center {
-        flex: 1 1 auto;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        flex: none;
         text-align: center;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .brand-logo-cr7 {
-        font-size: clamp(1.75rem, 5.5vw, 2.2rem) !important;
+        font-size: clamp(1.55rem, 5vw, 1.95rem) !important;
         letter-spacing: -0.02em;
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 !important;
         line-height: 1;
     }
 
@@ -1872,8 +1914,9 @@ h1, h2, h3, h4, h5, h6 {
         flex: 0 0 auto;
         display: flex;
         align-items: center;
-        gap: 0.45rem !important;
+        gap: 0.3rem !important;
         justify-content: flex-end;
+        z-index: 2;
     }
 
     .header-bottom-bar {
@@ -1885,9 +1928,9 @@ h1, h2, h3, h4, h5, h6 {
     }
 
     .top-nav-btn {
-        width: 36px !important;
-        height: 36px !important;
-        min-width: 36px !important;
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -1900,28 +1943,33 @@ h1, h2, h3, h4, h5, h6 {
     }
 
     .top-nav-btn svg {
-        width: 20px !important;
-        height: 20px !important;
-        min-width: 20px !important;
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
         display: block !important;
         stroke: currentColor !important;
     }
 
     .cart-trigger-btn {
-        padding: 0.35rem 0.65rem !important;
+        height: 32px !important;
+        padding: 0 0.55rem !important;
         gap: 0.35rem !important;
         flex-shrink: 0 !important;
         border-radius: var(--radius-full) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
     .cart-trigger-btn svg {
-        width: 17px !important;
-        height: 17px !important;
+        width: 15px !important;
+        height: 15px !important;
     }
 
     .cart-trigger-btn .cart-badge {
         width: 18px !important;
         height: 18px !important;
+        font-size: 0.65rem !important;
         flex-shrink: 0 !important;
     }
 
@@ -2288,9 +2336,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .form-group-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
 }
 @media (max-width: 420px) {
-  .header-top-bar { padding-inline: .75rem; }
-  .top-right { gap: .25rem; }
-  .brand-logo-cr7 { font-size: 1.7rem; }
+  .header-top-bar { padding-inline: .85rem !important; }
+  .top-right { gap: .2rem !important; }
+  .brand-logo-cr7 { font-size: 1.55rem !important; }
   .search-modal-header { padding-inline: .75rem; }
   .search-result-row { column-gap: .55rem; }
   .search-result-action { gap: .5rem; }

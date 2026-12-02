@@ -731,9 +731,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 145px;
-  background: var(--bg-subtle, #F6F6F6);
-  border-radius: 8px;
+  aspect-ratio: 4 / 3;
+  background: #FAF8F5;
+  border: 1px solid #ECE7E1;
+  border-radius: 10px;
   overflow: hidden;
   margin-bottom: 0.85rem;
 }
@@ -747,6 +748,7 @@
 
 .cart-explore-media img.is-cover {
   object-fit: cover;
+  object-position: center 44%;
   padding: 0;
 }
 
@@ -808,9 +810,18 @@
   .cart-explore-grid {
     grid-template-columns: 1fr;
   }
+  .cart-explore-header {
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+  .cart-explore-media {
+    aspect-ratio: 1 / 1;
+    max-height: 250px;
+  }
   .checkout-flow-steps {
     border-radius: 14px;
     padding: 0.7rem 0.85rem;
-    gap: 0.5rem;
+    gap: 0.45rem;
+    justify-content: center;
   }
 }

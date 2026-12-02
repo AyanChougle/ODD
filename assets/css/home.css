@@ -1110,15 +1110,6 @@
     text-align: center;
     padding: 0.85rem 1.5rem;
   }
-  .header-top-bar {
-    padding: 0.6rem 1rem;
-  }
-  .brand-logo-cr7 {
-    font-size: 1.4rem;
-  }
-  .top-right {
-    gap: 0.5rem;
-  }
 }
 
 
@@ -1303,20 +1294,23 @@
 
 .slab-status-text {
   font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: #ff9160;
+  white-space: nowrap;
 }
 
 .hero-slab-batch {
   font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
   font-size: 0.58rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.52);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .hero-bestseller-card {
@@ -2185,6 +2179,46 @@ html {
   display: flex !important;
   align-items: center !important;
   overflow: hidden !important;
+}
+
+@media (max-width: 900px) {
+  .hero-section {
+    height: auto !important;
+    min-height: auto !important;
+    padding: 2.25rem 0 2.75rem !important;
+  }
+  .hero-container-flex {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 1.75rem !important;
+    padding: 0 1.15rem !important;
+  }
+  .hero-floating-pick-wrapper,
+  #hero-floating-console {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 340px !important;
+    margin: 0 auto !important;
+    align-items: center !important;
+  }
+  .hero-bestseller-card {
+    width: 100% !important;
+    max-width: 340px !important;
+    margin: 0 auto !important;
+  }
+  .hero-slab-header {
+    gap: 0.5rem;
+  }
+  .slab-status-text {
+    font-size: 0.6rem !important;
+    letter-spacing: 0.08em !important;
+  }
+  .hero-slab-batch {
+    font-size: 0.54rem !important;
+    letter-spacing: 0.08em !important;
+  }
 }
 
 #comparison, .comparison-section {
