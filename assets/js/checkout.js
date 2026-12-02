@@ -1159,15 +1159,55 @@ const BUILTIN_GEO_HUBS = [
 
 const _geoLookupCache = new Map();
 
+const GEO_STOPWORDS = new Set([
+  'flat', 'room', 'floor', 'flr', 'building', 'bldg', 'apt', 'apartment',
+  'road', 'rd', 'street', 'st', 'lane', 'ln', 'near', 'nr', 'opp', 'opposite',
+  'behind', 'next', 'beside', 'wing', 'house', 'plot', 'shop', 'office', 'no', 'the'
+]);
+
+function extractGeoSearchKeyword(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const pinMatch = s.match(/\b\d{3,6}\b/);
+  if (pinMatch && /^\d{6}$/.test(pinMatch[0])) return pinMatch[0];
+  const tokens = s
+    .split(/[\s,./-]+/)
+    .map(t => t.trim())
+    .filter(t => t.length >= 2 && !/^\d+$/.test(t) && !GEO_STOPWORDS.has(t.toLowerCase()));
+  if (!tokens.length) return pinMatch ? pinMatch[0] : s;
+  return tokens[tokens.length - 1];
+}
+
 function matchLocalGeoHubs(query) {
   const q = String(query || '').trim().toLowerCase();
-  if (!q) return [];
-  return BUILTIN_GEO_HUBS.filter(item =>
-    item.pincode.startsWith(q) ||
-    item.area.toLowerCase().includes(q) ||
-    item.city.toLowerCase().includes(q) ||
-    item.keywords.includes(q)
-  ).slice(0, 6);
+  if (q.length < 2) return [];
+  const tokens = q
+    .split(/[\s,./-]+/)
+    .map(t => t.trim())
+    .filter(t => t.length >= 2 && !GEO_STOPWORDS.has(t));
+
+  const scored = [];
+  for (const item of BUILTIN_GEO_HUBS) {
+    const areaL = item.area.toLowerCase();
+    const cityL = item.city.toLowerCase();
+    const stateL = item.state.toLowerCase();
+    let score = 0;
+    if (item.pincode === q) score = 100;
+    else if (item.pincode.startsWith(q)) score = 90;
+    else if (areaL.startsWith(q) || cityL.startsWith(q)) score = 80;
+    else if (areaL.includes(q) || cityL.includes(q) || item.keywords.includes(q)) score = 60;
+    else {
+      for (let i = tokens.length - 1; i >= 0; i--) {
+        const tok = tokens[i];
+        if (item.pincode.startsWith(tok) || areaL.includes(tok) || cityL.includes(tok) || item.keywords.includes(tok) || stateL.includes(tok)) {
+          score = Math.max(score, i === tokens.length - 1 ? 50 : 35);
+        }
+      }
+    }
+    if (score > 0) scored.push({ item, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 6).map(s => s.item);
 }
 
 async function fetchPostalSuggestions(query) {
@@ -1328,33 +1368,41 @@ function initCheckoutLiveValidationAndGeo() {
   const triggerGeoLookup = (rawQuery) => {
     const q = String(rawQuery || '').trim();
     clearTimeout(geoTimer);
-    if (q.length < 3) {
+    if (q.length < 2) {
       hideGeo();
       return;
     }
     const immediate = matchLocalGeoHubs(q);
-    if (immediate.length) renderGeoSuggestions(immediate, q);
+    if (immediate.length) {
+      renderGeoSuggestions(immediate, q);
+    } else if (suggestBox && q.length >= 3) {
+      suggestBox.innerHTML = `<div class="chk-geo-header">Searching areas &amp; pincodes for "${checkoutEscape(q)}"...</div>`;
+      suggestBox.hidden = false;
+    }
     geoTimer = setTimeout(async () => {
       const results = await fetchPostalSuggestions(q);
       renderGeoSuggestions(results, q);
-    }, 240);
+    }, 220);
   };
 
   [addrEl, cityEl, pinEl].forEach(el => {
     if (!el) return;
-    el.addEventListener('input', () => {
+    const handleGeoInput = () => {
       updateDeliveryAddressPreview();
       if (el === pinEl) {
         el.value = el.value.replace(/\D/g, '').slice(0, 6);
-        if (el.value.length === 6) triggerGeoLookup(el.value);
-        else if (el.value.length < 3) hideGeo();
+        if (el.value.length >= 2) triggerGeoLookup(el.value);
+        else hideGeo();
       } else if (el === cityEl) {
         triggerGeoLookup(el.value);
       } else if (el === addrEl) {
-        const words = el.value.trim().split(/[\s,]+/).filter(Boolean);
-        const lastToken = words[words.length - 1] || '';
-        triggerGeoLookup(lastToken.length >= 3 ? lastToken : el.value.trim());
+        const keyword = extractGeoSearchKeyword(el.value);
+        triggerGeoLookup(keyword);
       }
+    };
+    el.addEventListener('input', handleGeoInput);
+    el.addEventListener('focus', () => {
+      if (el.value.trim().length >= 2) handleGeoInput();
     });
   });
 
