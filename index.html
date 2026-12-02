@@ -70,28 +70,6 @@
       gap: clamp(2rem, 4vw, 4.5rem) !important;
       padding: 0 clamp(1.5rem, 4vw, 3.5rem) !important;
     }
-    .hero-floating-pick-wrapper {
-      position: relative !important;
-      right: auto !important;
-      bottom: auto !important;
-      z-index: 5 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 1rem !important;
-      margin-left: auto !important;
-      flex-shrink: 0 !important;
-    }
-    .hero-launch-slab {
-      width: 310px !important;
-      max-width: 100% !important;
-      background: rgba(14, 14, 18, 0.68) !important;
-      backdrop-filter: blur(24px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
-      border-radius: 16px !important;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.05) inset !important;
-      padding: 1.25rem 1.35rem !important;
-    }
 
     /* Carousel Slide Typography & Square Hamper Image */
     .carousel-bottle-img {
@@ -376,69 +354,6 @@
           </div>
         </div>
 
-        <!-- Right: Editorial Luxury Launch Slab -->
-        <div class="hero-floating-pick-wrapper" id="hero-floating-console">
-          <div class="hero-pick-card hero-launch-card hero-launch-slab" id="hero-launch-interactive-card" role="region"
-            aria-label="Official Launch Drop">
-            <!-- Subtle Specular Spotlight Layer -->
-            <div class="hero-card-glow-overlay" id="hero-card-glow" aria-hidden="true"></div>
-
-            <!-- Top Eyebrow Row -->
-            <div class="hero-slab-header">
-              <div class="hero-slab-status">
-                <span class="slab-pulse-dot"></span>
-                <span id="launch-status-label" class="slab-status-text">DROP &middot; 27 NOV 2026</span>
-              </div>
-            </div>
-
-            <!-- Editorial Headline -->
-            <h3 class="hero-slab-title">Three perfumes.<br><em>One midnight arrival.</em></h3>
-
-            <!-- Architectural Typographic Countdown (Pure sculptural numbers, no boxes) -->
-            <div class="hero-launch-countdown" aria-label="Launch countdown">
-              <div class="launch-unit">
-                <strong id="launch-days">--</strong>
-                <span>Days</span>
-              </div>
-              <div class="launch-unit">
-                <strong id="launch-hours">--</strong>
-                <span>Hours</span>
-              </div>
-              <div class="launch-unit">
-                <strong id="launch-mins">--</strong>
-                <span>Minutes</span>
-              </div>
-              <div class="launch-unit launch-unit--seconds">
-                <strong id="launch-secs">--</strong>
-                <span>Seconds</span>
-              </div>
-            </div>
-
-            <!-- Action Bar -->
-            <div class="hero-slab-footer">
-              <button type="button" class="slab-alert-trigger" id="hero-vip-toggle" onclick="toggleHeroVipForm()">
-                <span class="slab-alert-dot"></span>
-                <span>Get Drop Alert</span>
-              </button>
-              <a href="index.html#showcase" class="slab-explore-anchor">
-                <span>Explore Drop</span>
-                <span class="slab-arrow">&darr;</span>
-              </a>
-            </div>
-
-            <!-- Clean Inline Alert Drawer -->
-            <div class="hero-vip-drawer" id="hero-vip-drawer" aria-hidden="true">
-              <form class="hero-vip-form" id="hero-vip-form" onsubmit="handleHeroVipSubmit(event)">
-                <div class="slab-vip-input-row">
-                  <input type="email" id="hero-vip-email" name="email" class="slab-vip-input"
-                    placeholder="Enter your email" required autocomplete="email">
-                  <button type="submit" class="slab-vip-submit" id="hero-vip-btn">Notify Me</button>
-                </div>
-                <div class="hero-vip-feedback" id="hero-vip-msg" aria-live="polite"></div>
-              </form>
-            </div>
-          </div>
-        </div>
       </div>
     </section><!-- Value Ticker (media_1791442507114.png) -->
     <!-- Value Ticker Continuous Marquee -->
