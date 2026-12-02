@@ -981,7 +981,7 @@ function updateCartUI() {
     itemsHtml += `
       <div class="cart-item-single${unavailable ? " cart-item-unavailable" : ""}">
         <div class="cart-item-img">
-          <img src="assets/images/${prod.bottleImage || "Final-Logo-768x768.png"}?v=8.3" alt="${prod.name} perfume bottle" width="60" height="60" loading="lazy">
+          <img src="assets/images/${prod.bottleImage || "Final-Logo-768x768.png"}?v=13.0" alt="${prod.name} perfume bottle" width="60" height="60" loading="lazy">
         </div>
         <div class="cart-item-details">
           <h4>${prod.name}</h4>
@@ -1120,7 +1120,7 @@ function renderCartPage() {
         const out = stock <= 0 || qty > stock;
         if (out) unavailable = true;
         return `<article class="cart-page-line${out ? " is-unavailable" : ""}">
-        <div class="cart-page-product-image"><img src="assets/images/${product.bottleImage}?v=8.3" alt="ODD ${product.name}" width="80" height="80" style="aspect-ratio: 1 / 1;" loading="lazy"></div>
+        <div class="cart-page-product-image"><img src="assets/images/${product.bottleImage}?v=13.0" alt="ODD ${product.name}" width="80" height="80" style="aspect-ratio: 1 / 1;" loading="lazy"></div>
         <div class="cart-page-product-copy"><a href="${item.id === "first-move" ? "products-odd-first-move.html" : `products-odd-${item.id}.html`}">${product.name}</a><span>${item.id === "hamper" ? "3 × 100 ml" : "100 ml"} · ₹${price.toLocaleString("en-IN")} each</span>
           <div class="cart-page-qty"><button type="button" data-cart-page-qty="-1" data-product-id="${item.id}" aria-label="Remove one ${product.name}">−</button><span>Qty ${qty}</span><button type="button" data-cart-page-qty="1" data-product-id="${item.id}" aria-label="Add one ${product.name}" ${out || qty >= stock ? "disabled" : ""}>+</button><button type="button" class="cart-page-remove" data-cart-page-remove="${item.id}">Remove</button></div>
           ${out ? `<small class="cart-page-stock-warning">${stock <= 0 ? "Currently out of stock. Remove this item to continue." : "Maximum available quantity selected."}</small>` : ""}</div>
@@ -1919,7 +1919,7 @@ function openQuickView(productId) {
   }
 
   const img = modal.querySelector(".quick-view-bottle-img");
-  if (img) img.src = "assets/images/" + prod.bottleImage + "?v=11.0";
+  if (img) img.src = "assets/images/" + prod.bottleImage + "?v=13.0";
 
   const brand = modal.querySelector(".qv-brand");
   if (brand) brand.innerText = "ODD PERFUME · " + (prod.notes || "");

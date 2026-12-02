@@ -102,7 +102,7 @@
 .hamper-door .door-img-primary {
   padding: 0;
   object-fit: cover;
-  object-position: center center;
+  object-position: center 52%;
 }
 .hamper-door .badge-tag {
   background: #1C1815;
